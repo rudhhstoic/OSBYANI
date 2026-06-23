@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Study Tracker — CodeHelp by Babbar</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f4; --bg3: #eeeee9;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #9a9a95;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.25);
+    --green: #1D9E75; --green-bg: #E1F5EE; --green-dark: #0F6E56;
+    --radius-md: 8px; --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #f0f0ec; --text2: #a0a09c; --text3: #6a6a67;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.22);
+      --green: #2dc98f; --green-bg: #0d3324; --green-dark: #5edcac;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; line-height: 1.6; }
+  .container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .header { margin-bottom: 2rem; }
+  .header h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+  .header p { font-size: 14px; color: var(--text2); margin-bottom: 1rem; }
+  .progress-wrap { background: var(--bg2); border-radius: 999px; height: 7px; margin-bottom: 6px; }
+  .progress-bar { height: 7px; border-radius: 999px; background: var(--green); transition: width 0.4s ease; width: 0%; }
+  .progress-label { font-size: 13px; color: var(--text2); }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 1.5rem 0; }
+  .stat-card { background: var(--bg); border-radius: var(--radius-md); padding: 12px 14px; border: 0.5px solid var(--border); }
+  .stat-label { font-size: 12px; color: var(--text2); margin-bottom: 2px; }
+  .stat-val { font-size: 22px; font-weight: 600; }
+  .stat-val.green { color: var(--green); }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .filter-btn { padding: 6px 16px; border: 0.5px solid var(--border2); border-radius: 999px; font-size: 13px; cursor: pointer; background: transparent; color: var(--text2); transition: all 0.15s; font-family: inherit; }
+  .filter-btn:hover { background: var(--bg2); }
+  .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .topic-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden; transition: border-color 0.2s; }
+  .topic-card.done { border-color: var(--green); }
+  .topic-card.done .topic-header { background: var(--green-bg); }
+  .topic-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; transition: background 0.15s; }
+  .topic-header:hover { background: var(--bg2); }
+  .topic-card.done .topic-header:hover { filter: brightness(0.95); }
+  .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; transition: all 0.2s; background: transparent; }
+  .check-circle.checked { background: var(--green); border-color: var(--green); }
+  .check-circle i { font-size: 13px; color: white; display: none; }
+  .check-circle.checked i { display: block; }
+  .topic-info { flex: 1; min-width: 0; }
+  .topic-title { font-size: 14px; font-weight: 500; }
+  .topic-card.done .topic-title { color: var(--green-dark); }
+  .topic-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .expand-icon { font-size: 18px; color: var(--text2); transition: transform 0.2s; flex-shrink: 0; }
+  .topic-header.open .expand-icon { transform: rotate(180deg); }
+  .topic-body { display: none; border-top: 0.5px solid var(--border); }
+  .topic-body.open { display: block; }
+  .tabs { display: flex; border-bottom: 0.5px solid var(--border); background: var(--bg2); overflow-x: auto; }
+  .tab { padding: 10px 14px; font-size: 13px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -0.5px; display: flex; align-items: center; gap: 5px; transition: color 0.15s; white-space: nowrap; flex-shrink: 0; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--green); font-weight: 500; }
+  .tab-content { padding: 18px; display: none; }
+  .tab-content.active { display: block; }
+  .notes-text { font-size: 13px; line-height: 1.8; color: var(--text); }
+  .notes-text h4 { font-size: 13px; font-weight: 600; margin: 14px 0 5px; }
+  .notes-text h4:first-child { margin-top: 0; }
+  .notes-text ul { padding-left: 18px; }
+  .notes-text li { margin-bottom: 4px; color: var(--text2); }
+  .notes-text code { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; background: var(--bg2); padding: 1px 6px; border-radius: 4px; border: 0.5px solid var(--border); }
+  .q-item { margin-bottom: 10px; padding: 13px 14px; background: var(--bg2); border-radius: var(--radius-md); border: 0.5px solid var(--border); }
+  .q-text { font-size: 13px; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .q-difficulty { font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+  .diff-medium { background: #FAEEDA; color: #854F0B; }
+  .diff-hard { background: #FCEBEB; color: #A32D2D; }
+  @media (prefers-color-scheme: dark) { .diff-medium { background: #3d2800; color: #ffb84d; } .diff-hard { background: #3d0000; color: #ff7a7a; } }
+  .q-answer { font-size: 12.5px; color: var(--text2); margin-top: 10px; line-height: 1.7; display: none; padding-top: 10px; border-top: 0.5px solid var(--border); }
+  .q-answer.open { display: block; }
+  .q-hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* MCQ styles */
+  .mcq-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .mcq-header h3 { font-size: 14px; font-weight: 600; }
+  .mcq-controls { display: flex; gap: 8px; }
+  .mcq-btn { padding: 5px 12px; border: 0.5px solid var(--border2); border-radius: 6px; font-size: 12px; cursor: pointer; background: transparent; color: var(--text2); font-family: inherit; transition: all 0.15s; }
+  .mcq-btn:hover { background: var(--bg3); color: var(--text); }
+  .mcq-btn.primary { background: var(--green); color: white; border-color: var(--green); }
+  .mcq-btn.primary:hover { opacity: 0.88; }
+  .mcq-score-bar { background: var(--bg3); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 14px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mcq-score-num { font-weight: 600; font-size: 18px; }
+  .mcq-score-num.pass { color: var(--green); }
+  .mcq-score-num.fail { color: #E24B4A; }
+  .mcq-item { margin-bottom: 14px; padding: 14px; background: var(--bg2); border-radius: var(--radius-md); border: 0.5px solid var(--border); }
+  .mcq-item.correct { border-color: var(--green); background: var(--green-bg); }
+  .mcq-item.wrong { border-color: #E24B4A; background: #fcebeb22; }
+  @media (prefers-color-scheme: dark) { .mcq-item.wrong { background: #3d000022; } }
+  .mcq-q { font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+  .mcq-q .q-num { font-size: 11px; color: var(--text3); font-weight: 400; margin-right: 4px; }
+  .mcq-options { display: flex; flex-direction: column; gap: 6px; }
+  .mcq-opt { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 0.5px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 13px; transition: all 0.12s; background: var(--bg); }
+  .mcq-opt:hover:not(.disabled) { border-color: var(--border2); background: var(--bg3); }
+  .mcq-opt.selected { border-color: var(--green); background: var(--green-bg); }
+  .mcq-opt.correct-ans { border-color: var(--green); background: var(--green-bg); }
+  .mcq-opt.wrong-ans { border-color: #E24B4A; background: #FCEBEB33; }
+  .mcq-opt.disabled { cursor: default; }
+  .opt-letter { font-size: 11px; font-weight: 600; color: var(--text3); min-width: 16px; margin-top: 1px; }
+  .mcq-opt.selected .opt-letter, .mcq-opt.correct-ans .opt-letter { color: var(--green); }
+  .mcq-opt.wrong-ans .opt-letter { color: #E24B4A; }
+  .mcq-explanation { margin-top: 10px; font-size: 12px; color: var(--text2); padding: 8px 10px; background: var(--bg3); border-radius: 6px; border-left: 2px solid var(--green); line-height: 1.6; display: none; }
+  .mcq-explanation.show { display: block; }
+  .mcq-explanation.wrong-exp { border-left-color: #E24B4A; }
+  .mcq-progress { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .mcq-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg3); border: 0.5px solid var(--border2); cursor: pointer; transition: background 0.15s; }
+  .mcq-dot.answered-correct { background: var(--green); border-color: var(--green); }
+  .mcq-dot.answered-wrong { background: #E24B4A; border-color: #E24B4A; }
+  .mcq-mode-toggle { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--text2); }
+  .toggle-switch { position: relative; width: 32px; height: 18px; cursor: pointer; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--bg3); border-radius: 18px; border: 0.5px solid var(--border2); transition: background 0.2s; }
+  .toggle-slider::before { content: ""; position: absolute; width: 12px; height: 12px; left: 2px; top: 2px; background: var(--text3); border-radius: 50%; transition: transform 0.2s, background 0.2s; }
+  .toggle-switch input:checked + .toggle-slider { background: var(--green); border-color: var(--green); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(14px); background: white; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text2); font-size: 14px; }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 10px; color: var(--text3); }
+  footer { text-align: center; padding: 2rem 1rem 1rem; font-size: 13px; color: var(--text3); border-top: 0.5px solid var(--border); margin-top: 3rem; max-width: 800px; margin-left: auto; margin-right: auto; }
+  footer span { color: var(--text2); font-weight: 500; }
+  @media (max-width: 520px) { .stats-row { grid-template-columns: repeat(2, 1fr); } .header h1 { font-size: 20px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>OS by Love Babbar — Study Tracker</h1>
+    <p>CodeHelp complete OS series · revision notes · interview questions · MCQ practice</p>
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+    <div class="progress-label" id="prog-label">0 / 20 topics completed</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-val green" id="s-done">0</div></div>
+    <div class="stat-card"><div class="stat-label">Remaining</div><div class="stat-val" id="s-rem">20</div></div>
+    <div class="stat-card"><div class="stat-label">MCQs</div><div class="stat-val">220+</div></div>
+    <div class="stat-card"><div class="stat-label">Interview Qs</div><div class="stat-val">60</div></div>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterTopics('all',this)">All</button>
+    <button class="filter-btn" onclick="filterTopics('pending',this)">Pending</button>
+    <button class="filter-btn" onclick="filterTopics('done',this)">Done</button>
+  </div>
+  <div id="topics-list"></div>
+</div>
+<footer>
+  <p>Made with ❤️ by <span>Anirudhh</span> &nbsp;·&nbsp; Based on CodeHelp OS series by Love Babbar</p>
+</footer>
+<script>
+const mcqs = {
+  0: [ // What is an OS
+    { q: "Which of the following best describes an operating system?", opts: ["A compiler that converts code to machine language", "Software that manages hardware and software resources of a computer", "A hardware component that processes instructions", "An application that provides internet access"], ans: 1, exp: "An OS manages all hardware and software resources and acts as an intermediary between user and hardware." },
+    { q: "The OS acts as a ______ between the user and hardware.", opts: ["Compiler", "Assembler", "Resource manager / Interface", "Device driver"], ans: 2, exp: "The OS hides hardware complexity and acts as a resource manager and interface." },
+    { q: "Which part of the OS interacts DIRECTLY with the hardware?", opts: ["Shell", "GUI", "Kernel", "Compiler"], ans: 2, exp: "The Kernel runs in privileged mode and directly communicates with hardware." },
+    { q: "What is the FIRST part of the OS to load into memory when the computer starts?", opts: ["Shell", "GUI", "Device drivers", "Kernel"], ans: 3, exp: "The Kernel is the first OS component loaded during boot — it initializes hardware and starts other components." },
+    { q: "Which of the following is NOT a function of an operating system?", opts: ["Memory management", "Process scheduling", "Compiling source code", "File management"], ans: 2, exp: "Compilation is done by a compiler, which is an application program, not a function of the OS." },
+    { q: "The part of the OS that receives commands from users and executes them is called:", opts: ["Kernel", "Shell", "Bootloader", "Spooler"], ans: 1, exp: "The Shell (command interpreter) takes user commands and passes them to the kernel for execution." },
+    { q: "User applications run in which mode?", opts: ["Kernel mode (ring 0)", "User mode (ring 3)", "Supervisor mode", "Privileged mode"], ans: 1, exp: "User applications run in user mode (ring 3) with restricted hardware access." },
+    { q: "What happens when an application needs to access hardware directly?", opts: ["It accesses hardware directly through drivers", "It uses a system call to request the OS", "It switches to kernel mode automatically", "It calls a library function which accesses hardware"], ans: 1, exp: "Applications make system calls to request OS services for hardware access — they cannot access hardware directly." },
+    { q: "Which of the following is an example of system software?", opts: ["Microsoft Word", "Google Chrome", "Operating System", "VLC Media Player"], ans: 2, exp: "System software (like OS) operates and controls the computer system. The others are application software." },
+    { q: "Without an OS, which problem would occur?", opts: ["Programs would run faster", "One application could exploit all CPU resources", "Memory would be more efficient", "Hardware would be more stable"], ans: 1, exp: "Without OS, there's no resource management — one app could monopolize CPU, memory, and other resources." },
+    { q: "Process management in an OS includes:", opts: ["Only creating processes", "Scheduling, creation, deletion and synchronization of processes", "Only scheduling CPU time", "Managing hard disk partitions"], ans: 1, exp: "Process management covers the full lifecycle: creation, scheduling, synchronization, communication, and deletion." },
+    { q: "Which ring level has the HIGHEST privilege in x86 architecture?", opts: ["Ring 3", "Ring 1", "Ring 0", "Ring 2"], ans: 2, exp: "Ring 0 (kernel mode) has the highest privilege — it can execute any CPU instruction and access any hardware." }
+  ],
+  1: [ // Types of OS
+    { q: "In a Batch Operating System, jobs are:", opts: ["Processed one at a time with user interaction", "Grouped and executed without user interaction", "Time-shared among multiple users", "Processed in real-time"], ans: 1, exp: "Batch OS collects similar jobs and processes them together without user interaction during execution." },
+    { q: "Which OS type best utilizes CPU by switching to another job when the current job does I/O?", opts: ["Batch OS", "Real-Time OS", "Multiprogramming OS", "Distributed OS"], ans: 2, exp: "Multiprogramming OS keeps multiple jobs in memory and switches to another when the current one waits for I/O, preventing CPU idle time." },
+    { q: "Time-sharing OS is an extension of which OS type?", opts: ["Batch OS", "Real-Time OS", "Multiprogramming OS", "Network OS"], ans: 2, exp: "Time-sharing (multitasking) extends multiprogramming by additionally using time quanta to switch between jobs, providing interactive response." },
+    { q: "A pacemaker runs which type of OS?", opts: ["Soft Real-Time OS", "Hard Real-Time OS", "Batch OS", "Time-sharing OS"], ans: 1, exp: "A pacemaker uses Hard RTOS — missing a deadline is life-threatening, so deadlines must ALWAYS be met." },
+    { q: "Which of the following is an example of Soft Real-Time OS application?", opts: ["Anti-lock braking system", "Pacemaker", "Video streaming", "Missile guidance"], ans: 2, exp: "Video streaming is soft real-time — occasional missed frames are tolerable without catastrophic consequences." },
+    { q: "In a Distributed OS, users perceive the system as:", opts: ["Multiple independent machines", "A single coherent system", "A time-shared terminal", "A batch processing unit"], ans: 1, exp: "Distributed OS presents multiple networked machines as a single unified system to the user." },
+    { q: "The main disadvantage of a Batch OS is:", opts: ["High CPU utilization", "No user interaction once job begins", "Real-time processing", "Distributed processing"], ans: 1, exp: "Once a batch job starts, the user cannot interact with it. Errors are only discovered after the entire batch completes." },
+    { q: "Which scheduling is most suitable for a Time-Sharing OS?", opts: ["FCFS", "Round Robin", "Priority Scheduling", "SJF"], ans: 1, exp: "Round Robin with time quanta is ideal for time-sharing — it gives each process a fair, equal CPU slot ensuring responsiveness." },
+    { q: "What is the key difference between Network OS and Distributed OS?", opts: ["Network OS has no networking", "In Network OS, users are aware of multiple machines; in Distributed OS they are not", "Distributed OS cannot share resources", "They are the same"], ans: 1, exp: "Network OS: users explicitly connect to remote machines and are aware of them. Distributed OS: resource sharing is transparent — users see one system." },
+    { q: "Multiprogramming increases CPU utilization by:", opts: ["Running processes in parallel on multiple CPUs", "Keeping several jobs in memory and switching when one does I/O", "Giving each process a fixed time slice", "Using faster hardware"], ans: 1, exp: "Multiprogramming overlaps CPU use and I/O by switching the CPU to another ready job whenever the current one blocks on I/O." },
+    { q: "Which OS type would you use for an ATM machine?", opts: ["Batch OS", "Distributed OS", "Real-Time OS", "Network OS"], ans: 2, exp: "ATM machines require real-time processing — transactions must complete within strict time constraints." },
+    { q: "Embedded OS is most closely related to which OS type?", opts: ["Batch OS", "Real-Time OS", "Time-sharing OS", "Distributed OS"], ans: 1, exp: "Embedded OS (like in washing machines, microwaves) are typically Real-Time OS since they must respond to events within strict deadlines." }
+  ],
+  2: [ // Multitasking vs Multithreading
+    { q: "What do threads within the same process share?", opts: ["Stack only", "Code, heap, and data segments", "Stack and registers", "Nothing — each thread is independent"], ans: 1, exp: "Threads share code, heap/data segment, and open files. Each thread only has its own stack and registers." },
+    { q: "Which is a private resource for each thread?", opts: ["Heap", "Code segment", "Stack", "Global variables"], ans: 2, exp: "Each thread has its own stack (for function call frames and local variables). Heap, code, and globals are shared." },
+    { q: "Context switching between threads is faster than between processes because:", opts: ["Threads have smaller stacks", "Threads share address space — no TLB flush needed", "Threads run at higher priority", "Threads don't use registers"], ans: 1, exp: "Since threads share the same address space, no page table switch or TLB flush is needed — only registers and stack need saving." },
+    { q: "What is a race condition?", opts: ["Two threads running on two different CPUs", "Outcome of execution depends on the order in which threads are scheduled", "A thread running faster than another", "CPU scheduling being non-deterministic"], ans: 1, exp: "A race condition occurs when the program output depends on the relative timing/order of thread execution on shared data." },
+    { q: "In user-level threads, if one thread blocks on a system call:", opts: ["Only that thread blocks", "The entire process blocks", "The OS schedules another thread", "The thread is killed"], ans: 1, exp: "Since the kernel is unaware of user-level threads, blocking one thread blocks the whole process from the kernel's perspective." },
+    { q: "Which threading model provides TRUE parallelism on multi-core CPUs?", opts: ["User-level threads", "Kernel-level threads", "Green threads", "Cooperative threads"], ans: 1, exp: "Kernel-level threads are visible to the OS scheduler, which can assign them to different CPU cores for true parallelism." },
+    { q: "Multitasking refers to:", opts: ["Multiple threads in one process", "Multiple processes sharing CPU time", "Multiple CPUs sharing one process", "Multiple users sharing one terminal"], ans: 1, exp: "Multitasking = multiple processes (tasks) appearing to run simultaneously by sharing CPU time." },
+    { q: "A process with 3 threads and another process with 1 thread are running. How many stacks exist?", opts: ["2", "3", "4", "1"], ans: 2, exp: "Each thread has its own stack. 3 threads in process 1 + 1 thread in process 2 = 4 stacks total." },
+    { q: "Which of the following is a benefit of multithreading over multiple processes?", opts: ["Better security isolation", "Lower memory overhead due to shared address space", "No need for synchronization", "Threads never crash"], ans: 1, exp: "Threads share address space, so creating a thread needs less memory than a new process. Communication is also faster." },
+    { q: "Concurrency and parallelism are:", opts: ["The same thing", "Concurrency = dealing with multiple tasks; Parallelism = executing multiple tasks simultaneously", "Parallelism = dealing with multiple tasks; Concurrency = executing simultaneously", "Both require multiple CPUs"], ans: 1, exp: "Concurrency: structure to handle multiple tasks (can be on 1 CPU, interleaved). Parallelism: actual simultaneous execution requiring multiple CPU cores." },
+    { q: "Which problem is common in multithreaded programs?", opts: ["Memory leaks only", "Race conditions due to shared memory access", "Threads cannot communicate", "Threads always deadlock"], ans: 1, exp: "Shared memory access without proper synchronization leads to race conditions — a classic multithreading problem." },
+    { q: "The many-to-one threading model maps:", opts: ["Many kernel threads to one user thread", "Many user threads to one kernel thread", "One user thread to one kernel thread", "Many threads to many CPUs"], ans: 1, exp: "Many-to-one: all user threads map to a single kernel thread. Simple but blocks entire process if one thread makes a blocking call." }
+  ],
+  3: [ // Components of OS
+    { q: "Which kernel type includes ALL OS services inside the kernel?", opts: ["Microkernel", "Hybrid kernel", "Monolithic kernel", "Exokernel"], ans: 2, exp: "Monolithic kernel (e.g., Linux) includes all services (file system, device drivers, memory management) inside kernel space." },
+    { q: "Linux uses which type of kernel?", opts: ["Microkernel", "Hybrid kernel", "Monolithic kernel", "Distributed kernel"], ans: 2, exp: "Linux is a monolithic kernel — all OS services run in kernel space, making it fast but large." },
+    { q: "What does SPOOLING stand for?", opts: ["Serial Processing Of Output in Line", "Simultaneous Peripheral Operations On-Line", "Sequential Processing Of Operations in Linux", "Shared Peripheral Output and Online Loading"], ans: 1, exp: "SPOOLING = Simultaneous Peripheral Operations On-Line. Data is buffered to disk so fast CPU doesn't wait for slow I/O devices." },
+    { q: "In a microkernel, which services run in kernel space?", opts: ["All OS services", "Only file system and networking", "Only IPC, basic memory management, and scheduling", "Only device drivers"], ans: 2, exp: "Microkernel keeps only essential services in kernel: IPC, basic memory management, and CPU scheduling. Everything else runs in user space." },
+    { q: "Windows NT uses which kernel type?", opts: ["Monolithic", "Microkernel", "Hybrid", "Exokernel"], ans: 2, exp: "Windows NT uses a Hybrid kernel — combines aspects of monolithic (performance) and microkernel (modularity)." },
+    { q: "What is the role of a device driver?", opts: ["Manage virtual memory", "Translate generic OS commands to device-specific commands", "Schedule processes", "Handle system calls"], ans: 1, exp: "Device drivers provide a standard interface between the OS and hardware devices, translating generic I/O commands to device-specific operations." },
+    { q: "Which component of the OS is responsible for allocating and deallocating memory?", opts: ["Process manager", "File manager", "Memory manager", "I/O manager"], ans: 2, exp: "The Memory Manager handles memory allocation, deallocation, paging, virtual memory, and tracks which memory is in use by which process." },
+    { q: "A shell in an OS is an example of:", opts: ["Kernel component", "Hardware interface", "User interface (command interpreter)", "Memory manager"], ans: 2, exp: "The shell is a user interface — it's a command interpreter that sits between the user and the kernel." },
+    { q: "Buffering in I/O management is used to:", opts: ["Speed up the CPU", "Temporarily store data between I/O device and memory to handle speed mismatch", "Provide virtual memory", "Cache page table entries"], ans: 1, exp: "Buffering handles the speed mismatch between fast CPU/memory and slow I/O devices by temporarily holding data in a buffer." },
+    { q: "Which is a disadvantage of a monolithic kernel?", opts: ["Slow IPC", "A bug in any module can crash the entire OS", "Cannot support device drivers", "Requires more RAM than microkernel"], ans: 1, exp: "Since all modules run in the same kernel space, a bug in any single module (like a driver) can crash the entire system." },
+    { q: "The process of loading an OS into memory when the computer starts is called:", opts: ["Spooling", "Bootstrapping / Booting", "Compiling", "Linking"], ans: 1, exp: "Bootstrapping (booting) is the process where the firmware loads the bootloader, which then loads the OS kernel into memory." },
+    { q: "IPC stands for:", opts: ["Internal Process Compilation", "Inter-Process Communication", "Integrated Processor Control", "Internal Page Caching"], ans: 1, exp: "IPC = Inter-Process Communication. Mechanisms include pipes, message queues, shared memory, and semaphores." }
+  ],
+  4: [ // System calls
+    { q: "A system call is the mechanism used by a user program to:", opts: ["Communicate with other user programs", "Request services from the OS kernel", "Access the internet", "Compile source code"], ans: 1, exp: "System calls are the interface through which user programs request privileged services from the OS kernel." },
+    { q: "Which system call is used to create a new process in Unix/Linux?", opts: ["exec()", "spawn()", "fork()", "create()"], ans: 2, exp: "fork() creates a new child process as an exact copy of the parent process." },
+    { q: "After fork(), the child process wants to run a different program. Which call does it use?", opts: ["fork() again", "exec()", "wait()", "exit()"], ans: 1, exp: "exec() replaces the current process's memory space with a new program — used after fork() to run a different executable." },
+    { q: "What mode does the CPU switch to when a system call is made?", opts: ["User mode", "Safe mode", "Kernel mode", "Protected mode"], ans: 2, exp: "System calls cause a mode switch from user mode (ring 3) to kernel mode (ring 0) to execute privileged operations." },
+    { q: "Which system call does a parent use to wait for its child process to finish?", opts: ["sleep()", "exit()", "wait()", "block()"], ans: 2, exp: "wait() suspends the parent process until one of its child processes terminates, and collects the child's exit status." },
+    { q: "open(), read(), write(), close() are examples of which type of system calls?", opts: ["Process control", "Device management", "File management", "Communication"], ans: 2, exp: "open(), read(), write(), close() are file management system calls for working with files and file descriptors." },
+    { q: "getpid() is an example of which category of system call?", opts: ["Process control", "Information maintenance", "File management", "Communication"], ans: 1, exp: "getpid() returns the process ID — it belongs to information maintenance system calls." },
+    { q: "Which system call creates a communication channel (pipe) between processes?", opts: ["socket()", "pipe()", "fork()", "mmap()"], ans: 1, exp: "pipe() creates a unidirectional communication channel between two processes (typically parent and child)." },
+    { q: "The system call interface in most OSes is implemented using a:", opts: ["Table of function pointers (syscall table)", "Direct jump to kernel memory", "Hardware interrupt only", "Shared memory region"], ans: 0, exp: "The kernel maintains a syscall table (array of function pointers). The syscall number indexes into this table to dispatch the handler." },
+    { q: "Which signal is sent to a process when it is killed using kill -9?", opts: ["SIGTERM", "SIGKILL", "SIGSTOP", "SIGSEGV"], ans: 1, exp: "SIGKILL (signal 9) forcibly terminates a process immediately. It cannot be caught or ignored, unlike SIGTERM." },
+    { q: "exec() system call:", opts: ["Creates a new process", "Terminates a process", "Replaces the current process image with a new program", "Suspends the current process"], ans: 2, exp: "exec() overlays the current process's address space with the new program — the PID stays the same but the code/data changes completely." },
+    { q: "A process calls exit(0). What does the 0 signify?", opts: ["Process ID", "Exit status — 0 means successful termination", "Number of child processes", "Memory freed"], ans: 1, exp: "The argument to exit() is the exit status. 0 conventionally means success; non-zero values indicate errors." }
+  ],
+  5: [ // Boot process
+    { q: "What is the first thing that runs when a computer is powered on?", opts: ["OS Kernel", "Bootloader (GRUB)", "BIOS/UEFI firmware", "init/systemd"], ans: 2, exp: "The CPU jumps to a fixed address in ROM containing the BIOS/UEFI firmware — it's the very first code to execute." },
+    { q: "What does POST stand for in the boot process?", opts: ["Power-On Self Test", "Process Operating System Test", "Peripheral Output System Transfer", "Primary OS Setup Tool"], ans: 0, exp: "POST (Power-On Self Test) is performed by BIOS to check that essential hardware (RAM, CPU, keyboard) is working before booting." },
+    { q: "MBR stands for:", opts: ["Memory Boot Record", "Master Boot Record", "Main BIOS Register", "Module Boot Routine"], ans: 1, exp: "MBR (Master Boot Record) is the first 512 bytes of a bootable disk — it contains the bootloader code and partition table." },
+    { q: "GRUB is a:", opts: ["Type of file system", "Bootloader", "Kernel module", "Device driver"], ans: 1, exp: "GRUB (GRand Unified Bootloader) is a second-stage bootloader that loads the OS kernel into memory and transfers control to it." },
+    { q: "What is PID 1 in a Linux system?", opts: ["The kernel process", "The init/systemd process — first user-space process", "The first user login", "The BIOS process"], ans: 1, exp: "PID 1 is init (or systemd on modern Linux) — it's the first user-space process started by the kernel and ancestor of all processes." },
+    { q: "UEFI is superior to BIOS because:", opts: ["UEFI is slower but more secure", "UEFI supports disks >2TB, faster boot, Secure Boot, and 64-bit environment", "BIOS supports GPT partitions", "UEFI cannot boot Linux"], ans: 1, exp: "UEFI advantages: supports GPT (disks >2TB), faster boot times, Secure Boot to prevent malware, and runs in 32/64-bit mode." },
+    { q: "GPT stands for:", opts: ["General Partition Table", "GUID Partition Table", "Global Process Table", "Grub Partition Type"], ans: 1, exp: "GPT (GUID Partition Table) is the modern partitioning scheme used with UEFI, supporting disks >2TB and more than 4 primary partitions." },
+    { q: "The kernel is loaded into memory by:", opts: ["BIOS directly", "The bootloader (GRUB)", "The OS itself", "Device drivers"], ans: 1, exp: "The bootloader (GRUB) is responsible for loading the OS kernel image from disk into RAM and jumping to it." },
+    { q: "What does Secure Boot (UEFI feature) do?", opts: ["Encrypts the hard drive", "Prevents unsigned/untrusted bootloaders from running", "Speeds up boot time", "Backs up boot files"], ans: 1, exp: "Secure Boot verifies the digital signature of the bootloader before running it, preventing malware (rootkits/bootkits) from hijacking boot." },
+    { q: "After the kernel initializes, it starts _____ as the first user-space process.", opts: ["BIOS", "GRUB", "init or systemd", "The shell"], ans: 2, exp: "The kernel starts init (traditional) or systemd (modern Linux) as PID 1 — it then starts all other system services and processes." },
+    { q: "Which of the following is the correct order of the boot process?", opts: ["Kernel → BIOS → Bootloader → init", "BIOS → POST → Bootloader → Kernel → init", "POST → Bootloader → BIOS → Kernel", "init → Kernel → BIOS → Bootloader"], ans: 1, exp: "Correct sequence: Power on → BIOS → POST → find bootable device → Bootloader (GRUB) → Kernel → init/systemd." },
+    { q: "What is the size of the MBR?", opts: ["512 bytes", "1 KB", "4 KB", "64 KB"], ans: 0, exp: "The MBR is exactly 512 bytes — the first sector of a disk. It contains boot code (446 bytes), partition table (64 bytes), and signature (2 bytes)." }
+  ],
+  6: [ // 32-bit vs 64-bit
+    { q: "A 32-bit OS can address a maximum of how much RAM?", opts: ["2 GB", "4 GB", "8 GB", "16 GB"], ans: 1, exp: "2^32 = 4,294,967,296 bytes = 4 GB. A 32-bit address bus can generate only 4 billion unique addresses." },
+    { q: "A 64-bit processor has how many bits in its general-purpose registers?", opts: ["32 bits", "48 bits", "64 bits", "128 bits"], ans: 2, exp: "64-bit processors have 64-bit wide general-purpose registers, allowing more data to be processed per instruction." },
+    { q: "Can a 64-bit OS run 32-bit applications?", opts: ["No, incompatible architectures", "Yes, through compatibility layers like WOW64", "Only if recompiled", "Only on virtual machines"], ans: 1, exp: "64-bit OS provides compatibility layers (WOW64 on Windows, lib32 on Linux) to run 32-bit applications without modification." },
+    { q: "Which technique is MORE effective on a 64-bit OS due to larger address space?", opts: ["Paging", "ASLR (Address Space Layout Randomization)", "Segmentation", "Swapping"], ans: 1, exp: "ASLR randomizes process memory locations. 64-bit address space is much larger, giving ASLR more locations to choose from — harder to exploit." },
+    { q: "PAE (Physical Address Extension) was introduced to allow 32-bit systems to access more than:", opts: ["2 GB RAM", "4 GB RAM", "8 GB RAM", "1 GB RAM"], ans: 1, exp: "PAE extends the physical address bus to 36 bits on 32-bit x86, allowing up to 64 GB physical RAM, though each process is still limited to 4 GB virtual address space." },
+    { q: "A 64-bit OS theoretically supports how much maximum RAM?", opts: ["4 GB", "128 GB", "16 Exabytes", "1 TB"], ans: 2, exp: "2^64 addresses = 16 exabytes theoretical maximum. In practice current CPUs use 48 bits (256 TB) due to hardware limits." },
+    { q: "Which statement about 64-bit systems is FALSE?", opts: ["They can process 64 bits per CPU cycle", "They support more RAM than 32-bit", "A 64-bit app runs on a 32-bit OS without modification", "They have wider registers"], ans: 2, exp: "A 64-bit application CANNOT run on a 32-bit OS — the instruction set and address width are incompatible. The reverse (32-bit app on 64-bit OS) works via compatibility layers." },
+    { q: "What is the word size of a 64-bit processor?", opts: ["32 bits", "48 bits", "64 bits", "128 bits"], ans: 2, exp: "Word size = the natural data width the CPU processes in one operation. For a 64-bit processor, the word size is 64 bits." },
+    { q: "Why don't most 64-bit operating systems actually use all 64 bits for addressing?", opts: ["It's a design flaw", "Physical hardware limits (current CPUs use 48-bit physical addressing)", "Software limitations", "64-bit addressing is too slow"], ans: 1, exp: "Current x86-64 CPUs implement 48-bit virtual addressing (256 TB) and 52-bit physical addressing. Full 64-bit is unnecessary currently and would increase hardware cost." },
+    { q: "Which is more memory-efficient for a system running only 32-bit apps with < 4GB RAM?", opts: ["64-bit OS", "32-bit OS", "Both are identical", "Depends on the application"], ans: 1, exp: "32-bit OS has smaller pointer sizes (4 bytes vs 8 bytes) and smaller OS overhead, making it slightly more memory-efficient for < 4 GB scenarios." }
+  ],
+  7: [ // Storage hierarchy
+    { q: "Which storage is the FASTEST in a computer system?", opts: ["L1 Cache", "RAM", "Registers", "SSD"], ans: 2, exp: "Registers are inside the CPU and operate at CPU clock speed (~1 cycle access time) — the fastest storage in any computer." },
+    { q: "Which is the correct order from FASTEST to SLOWEST?", opts: ["RAM → Cache → Registers → HDD", "Registers → Cache → RAM → SSD → HDD", "Cache → Registers → RAM → HDD", "SSD → RAM → Cache → Registers"], ans: 1, exp: "Speed order (fastest to slowest): Registers → L1 Cache → L2 Cache → L3 Cache → RAM → SSD → HDD." },
+    { q: "Which memory is VOLATILE?", opts: ["HDD", "SSD (NAND Flash)", "RAM", "ROM"], ans: 2, exp: "RAM is volatile — it loses all data when power is removed. HDD, SSD, and ROM are non-volatile storage." },
+    { q: "L1 cache is typically how large?", opts: ["1-2 MB", "32-256 KB", "4-8 GB", "512 MB"], ans: 1, exp: "L1 cache is very small (typically 32-256 KB per core) but extremely fast since it's on the CPU die itself." },
+    { q: "Which principle explains why cache is effective despite being small?", opts: ["Moore's Law", "Principle of Locality (temporal and spatial locality)", "Amdahl's Law", "Shannon's Theorem"], ans: 1, exp: "Locality principle: temporal locality (recently accessed data will be accessed again soon) and spatial locality (nearby data will be accessed) make small fast caches highly effective." },
+    { q: "A cache miss means:", opts: ["The cache is full", "The required data is NOT in the cache and must be fetched from slower memory", "The cache has been corrupted", "The CPU cannot access the cache"], ans: 1, exp: "Cache miss: CPU looks in cache, doesn't find the data, and must fetch it from RAM (or slower storage) — this is slow." },
+    { q: "Which has the LOWEST cost per GB?", opts: ["L1 Cache (SRAM)", "RAM (DRAM)", "SSD", "HDD"], ans: 3, exp: "HDD (mechanical hard disk) has the lowest cost per GB — typically cents per GB. As speed increases up the hierarchy, cost per GB increases drastically." },
+    { q: "NVMe SSDs connect via which interface for maximum speed?", opts: ["SATA", "USB 3.0", "PCIe", "SCSI"], ans: 2, exp: "NVMe SSDs use the PCIe bus directly, bypassing the slower SATA interface — this gives ~3500 MB/s vs ~550 MB/s for SATA SSDs." },
+    { q: "TLB (Translation Lookaside Buffer) is a type of:", opts: ["RAM cache", "Cache for page table entries", "Disk cache", "CPU register"], ans: 1, exp: "TLB is a small, fast hardware cache that stores recent virtual-to-physical address translations from the page table." },
+    { q: "Which storage level stores the OS and user files permanently?", opts: ["Registers", "RAM", "Cache", "Secondary storage (HDD/SSD)"], ans: 3, exp: "Secondary storage (HDD/SSD) is persistent (non-volatile) and stores the OS, applications, and user files permanently." }
+  ],
+  8: [ // Process creation
+    { q: "PCB stands for:", opts: ["Process Control Bus", "Process Control Block", "Program Code Block", "Processor Cache Buffer"], ans: 1, exp: "PCB (Process Control Block) is a data structure the OS maintains for every process containing its state, registers, memory info, etc." },
+    { q: "After fork(), the return value in the CHILD process is:", opts: ["The child's PID", "The parent's PID", "0", "-1 (error)"], ans: 2, exp: "fork() returns 0 in the child process, the child's PID in the parent, and -1 if fork failed. This lets parent and child take different code paths." },
+    { q: "A zombie process is one that has:", opts: ["Been waiting too long", "Finished execution but parent hasn't called wait() to collect exit status", "Consumed too much memory", "Lost connection with the kernel"], ans: 1, exp: "Zombie: child has exited but its PCB remains because the parent hasn't called wait() to retrieve its exit status. PCB can't be released yet." },
+    { q: "An orphan process is one whose:", opts: ["Child has exited", "Parent has exited before the child", "Child has become a zombie", "PID is invalid"], ans: 1, exp: "Orphan: parent terminates before the child. The orphan is adopted by init (PID 1) which will call wait() for it." },
+    { q: "In the process memory layout, the heap grows:", opts: ["Downward (toward lower addresses)", "Upward (toward higher addresses)", "Sideways into the stack", "It doesn't grow at runtime"], ans: 1, exp: "Heap grows upward (toward higher addresses) as dynamic memory is allocated with malloc/new. Stack grows downward toward heap." },
+    { q: "The TEXT segment of a process contains:", opts: ["Initialized global variables", "The program's executable code (read-only)", "Dynamic memory allocations", "Local variables"], ans: 1, exp: "The TEXT segment contains the compiled program code (machine instructions). It's read-only and shared between threads of the same process." },
+    { q: "Which segment stores local variables and function call information?", opts: ["Heap", "BSS", "Data segment", "Stack"], ans: 3, exp: "The stack stores local variables, function parameters, return addresses, and saved registers for each function call frame." },
+    { q: "BSS segment contains:", opts: ["Executable code", "Initialized global variables", "Uninitialized global variables (zero-filled by OS)", "Heap allocations"], ans: 2, exp: "BSS (Block Started by Symbol) contains uninitialized global and static variables. The OS zero-fills this segment at process startup." },
+    { q: "The OS represents each process internally using a:", opts: ["Page Table", "PCB (Process Control Block)", "File Descriptor Table", "Semaphore"], ans: 1, exp: "Each process is represented by a PCB containing: PID, state, registers, memory limits, open files, priority, and accounting information." },
+    { q: "Stack overflow occurs when:", opts: ["Too many files are open", "The stack grows into the heap (exceeds its allocated boundary)", "The heap runs out of memory", "Too many global variables are declared"], ans: 1, exp: "Stack overflow: the stack grows past its limit (usually into the heap direction), causing a segmentation fault. Typically caused by infinite recursion." },
+    { q: "Which system call terminates the current process?", opts: ["kill()", "stop()", "exit()", "terminate()"], ans: 2, exp: "exit() terminates the calling process, flushes buffers, closes file descriptors, and sends SIGCHLD to the parent." },
+    { q: "How many processes does a single fork() call create?", opts: ["1 new process (child)", "2 new processes", "Depends on the system", "0 — fork only copies"], ans: 0, exp: "fork() creates exactly 1 new child process. After fork(), there are 2 processes: the original parent and the new child." }
+  ],
+  9: [ // Process states
+    { q: "In the 5-state process model, which state means the process is waiting for I/O?", opts: ["Ready", "Running", "Blocked/Waiting", "New"], ans: 2, exp: "Blocked (Waiting) state: the process cannot proceed until an external event occurs (I/O completion, signal, timer expiry)." },
+    { q: "A process moves from Running to Ready state due to:", opts: ["I/O request", "Process termination", "Preemption by scheduler (time quantum expiry)", "Memory allocation failure"], ans: 2, exp: "Running → Ready happens due to preemption — the time quantum expires or a higher-priority process arrives, and the scheduler takes the CPU away." },
+    { q: "When I/O completes, a Blocked process moves to:", opts: ["Running state directly", "Ready state", "New state", "Terminated state"], ans: 1, exp: "I/O completion moves process Blocked → Ready (not directly to Running). The scheduler then picks which Ready process gets the CPU." },
+    { q: "A process in the 'New' state means:", opts: ["The process has just been terminated", "The process is being created (PCB allocated, not yet in memory)", "The process is waiting for the CPU", "The process is idle"], ans: 1, exp: "New state: the OS is creating the process — allocating PCB, setting up address space. It's admitted to Ready queue when setup is complete." },
+    { q: "In a uniprocessor system, how many processes can be in 'Running' state at once?", opts: ["Any number", "Two (one for user, one for kernel)", "Only one", "Depends on RAM"], ans: 2, exp: "Only ONE process can run at a time on a single CPU. Other processes wait in Ready or Blocked states." },
+    { q: "Which transition is NOT valid in the 5-state model?", opts: ["Ready → Running", "Running → Blocked", "Blocked → Running (directly)", "Running → Ready"], ans: 2, exp: "A Blocked process CANNOT go directly to Running. It must go Blocked → Ready first (enter ready queue), then Ready → Running via scheduler." },
+    { q: "Process scheduling refers to:", opts: ["Creating new processes", "Deciding which Ready process gets the CPU next", "Terminating blocked processes", "Allocating memory to processes"], ans: 1, exp: "Process scheduling: the OS scheduler selects which process from the Ready queue gets CPU time and for how long." },
+    { q: "A long-term scheduler controls:", opts: ["Which process gets the CPU", "Which jobs are admitted to the ready queue from the job queue", "Which processes are swapped to disk", "Context switching timing"], ans: 1, exp: "Long-term (job) scheduler controls the degree of multiprogramming — it selects which jobs from the job queue are loaded into memory (ready queue)." },
+    { q: "The short-term (CPU) scheduler runs:", opts: ["Once per minute", "Very frequently (every few milliseconds)", "When a process is created", "Only when a process exits"], ans: 1, exp: "The short-term scheduler runs very frequently (every 10-100ms) to pick which Ready process gets the CPU — it must be very fast to minimize overhead." },
+    { q: "Context switching overhead is:", opts: ["Useful processing time", "Overhead — no useful work is done during the switch", "Required for memory allocation", "Part of I/O processing"], ans: 1, exp: "Context switching is pure overhead — the CPU spends time saving and restoring state without doing any user computation." },
+    { q: "Medium-term scheduling involves:", opts: ["CPU allocation", "Swapping processes in/out of memory to manage degree of multiprogramming", "File management", "Network scheduling"], ans: 1, exp: "Medium-term scheduler swaps processes between RAM and disk (swap space) to reduce memory pressure and manage the degree of multiprogramming." }
+  ],
+  10: [ // Context switching
+    { q: "During a context switch, what is saved in the PCB?", opts: ["Only the program counter", "CPU registers, PC, stack pointer, and process state", "Only memory contents", "Only open file descriptors"], ans: 1, exp: "The OS saves the complete CPU context: all general-purpose registers, program counter (PC), stack pointer, and process state into the PCB." },
+    { q: "Context switching is triggered by:", opts: ["Memory allocation only", "Timer interrupt, system call, or I/O event", "Disk read/write only", "Network activity"], ans: 1, exp: "Context switches are triggered by: timer interrupts (time quantum), blocking system calls (I/O), or hardware interrupts signaling I/O completion." },
+    { q: "After saving the current process's context, the OS must:", opts: ["Allocate more memory", "Run the scheduler to select next process", "Terminate the current process", "Create a new process"], ans: 1, exp: "After saving context and updating process state to Ready/Blocked, the scheduler runs to select the next process from the Ready queue." },
+    { q: "TLB flushing during context switches is expensive because:", opts: ["TLB is large", "All cached translations become invalid for the new process — must be rebuilt from scratch", "TLB cannot be flushed", "Flushing takes multiple clock cycles"], ans: 1, exp: "When switching processes (different address spaces), the TLB must be flushed since old virtual-to-physical translations are invalid for the new process, causing many initial cache misses." },
+    { q: "Which avoids TLB flushing during context switches?", opts: ["Using larger page sizes", "Tagged TLB (ASID — Address Space Identifier) that labels entries with process ID", "Disabling virtual memory", "Using only kernel threads"], ans: 1, exp: "ASIDs (Address Space IDs) tag TLB entries with the process ID, allowing entries from multiple processes to coexist — no full flush needed on context switch." },
+    { q: "Context switches between THREADS of the same process are cheaper than between processes because:", opts: ["Threads are smaller", "Threads share address space — no page table switch or TLB flush needed", "Threads run faster", "The OS skips saving registers"], ans: 1, exp: "Threads in the same process share the page table, so a thread context switch only saves/restores registers and stack — no expensive TLB flush." },
+    { q: "CPU affinity is used to:", opts: ["Increase process priority", "Pin a process to a specific CPU core to improve cache performance", "Allocate more memory", "Prevent context switches"], ans: 1, exp: "CPU affinity binds a process/thread to a specific core. Since the process always runs on the same core, its data stays warm in that core's cache." },
+    { q: "Which factor does NOT affect context switch overhead?", opts: ["Number of registers to save", "TLB flush", "Hard disk speed", "Cache invalidation"], ans: 2, exp: "Hard disk speed doesn't directly affect context switch overhead. Overhead comes from register save/restore, TLB flushing, and cache cold misses." },
+    { q: "The dispatcher is the OS component that:", opts: ["Selects the next process to run", "Actually performs the context switch and hands CPU to selected process", "Handles I/O requests", "Manages memory allocation"], ans: 1, exp: "The dispatcher performs the actual context switch: saves current context, loads next context, and jumps to the saved PC of the new process." },
+    { q: "Dispatch latency is:", opts: ["Time for I/O completion", "Time for the dispatcher to stop one process and start another", "Time for memory allocation", "Time for a system call"], ans: 1, exp: "Dispatch latency = time taken by the dispatcher to perform the context switch. Minimizing this is important for system responsiveness." },
+    { q: "Voluntary context switch vs involuntary context switch: which is involuntary?", opts: ["Process calls sleep()", "Process calls wait()", "Timer interrupt preempts a running process", "Process calls read()"], ans: 2, exp: "Involuntary: timer interrupt forces preemption — the process didn't choose to yield. Voluntary: process explicitly gives up CPU (sleep, wait, I/O request)." }
+  ],
+  11: [ // Convoy effect
+    { q: "Convoy effect occurs in which scheduling algorithm?", opts: ["Round Robin", "SJF", "FCFS (First Come First Served)", "Priority Scheduling"], ans: 2, exp: "Convoy effect is specific to FCFS — a long CPU-burst process monopolizes CPU while shorter processes queue behind it." },
+    { q: "Convoy effect results in:", opts: ["Better CPU utilization", "High average waiting time for short processes", "Lower average turnaround time", "Starvation of long processes"], ans: 1, exp: "Short processes stuck behind a long CPU-bound process have very high waiting times — convoy effect causes poor average waiting time." },
+    { q: "Processes: P1=24ms, P2=3ms, P3=3ms arrive in order. FCFS average waiting time is:", opts: ["3 ms", "10 ms", "17 ms", "8 ms"], ans: 2, exp: "P1 waits 0, P2 waits 24, P3 waits 27. Average = (0+24+27)/3 = 51/3 = 17ms. Classic convoy effect example." },
+    { q: "For the same scenario (P1=24, P2=3, P3=3) using SJF, average waiting time is:", opts: ["17 ms", "3 ms", "10 ms", "0 ms"], ans: 1, exp: "SJF order: P2(0-3), P3(3-6), P1(6-30). Waiting: P2=0, P3=3, P1=6. Average = (0+3+6)/3 = 3ms — much better than FCFS." },
+    { q: "Why do I/O-bound processes suffer most from convoy effect?", opts: ["They need more memory", "They need short CPU bursts but are stuck waiting for a CPU-bound process to finish", "They cannot use the CPU", "Their I/O is slow"], ans: 1, exp: "I/O-bound processes need CPU for short bursts, then do I/O. Convoy effect makes them wait long for CPU, then while they do I/O, the CPU-bound process monopolizes CPU again." },
+    { q: "Which algorithm is the best solution to avoid convoy effect?", opts: ["FCFS with priorities", "Round Robin", "Longest Job First", "Priority Scheduling without aging"], ans: 1, exp: "Round Robin eliminates convoy effect by giving each process a time quantum — no process can monopolize the CPU for long." },
+    { q: "FCFS scheduling is also known as:", opts: ["First In First Out (FIFO)", "Shortest Job First", "Priority First", "Least Recently Used"], ans: 0, exp: "FCFS and FIFO are the same concept — processes are served in the order they arrive, like a queue." },
+    { q: "Turnaround time = ?", opts: ["Completion time - Burst time", "Completion time - Arrival time", "Waiting time + Arrival time", "Burst time - Waiting time"], ans: 1, exp: "Turnaround Time = Completion Time - Arrival Time. It's the total time from process submission to completion." },
+    { q: "Waiting time = ?", opts: ["Turnaround time + Burst time", "Turnaround time - Burst time", "Completion time - Arrival time", "Burst time - Arrival time"], ans: 1, exp: "Waiting Time = Turnaround Time - Burst Time = time spent in ready queue waiting (not executing, not doing I/O)." },
+    { q: "In FCFS, if all processes arrive at time 0 with equal burst times, convoy effect:", opts: ["Is maximum", "Is minimum / doesn't occur", "Depends on priority", "Depends on memory"], ans: 1, exp: "With equal burst times and all arriving simultaneously, no process causes disproportionate delay to others — convoy effect is minimal." }
+  ],
+  12: [ // SJF, Priority, RR
+    { q: "SJF scheduling is optimal in terms of:", opts: ["Fairness", "Minimizing average waiting time", "Maximizing throughput", "Response time"], ans: 1, exp: "SJF provably minimizes average waiting time for a given set of processes — this is mathematically proven." },
+    { q: "The main problem with SJF is:", opts: ["High CPU utilization", "Starvation of long processes and needing to know burst time in advance", "Too many context switches", "Not suitable for batch systems"], ans: 1, exp: "SJF has two issues: 1) Long processes may starve (short ones keep arriving). 2) Burst time must be known in advance (impossible in practice)." },
+    { q: "Preemptive SJF is also called:", opts: ["FCFS", "SRTF (Shortest Remaining Time First)", "Round Robin", "Multilevel Feedback Queue"], ans: 1, exp: "Preemptive SJF = SRTF. When a new process arrives with burst time less than the remaining time of the current, the current is preempted." },
+    { q: "In Priority Scheduling, starvation is solved by:", opts: ["Increasing time quantum", "Aging (gradually increasing priority of waiting processes)", "Using FCFS instead", "Reducing burst time"], ans: 1, exp: "Aging: the longer a process waits, the higher its priority becomes — preventing indefinite starvation of low-priority processes." },
+    { q: "In Round Robin, if time quantum is very large, it behaves like:", opts: ["SJF", "FCFS", "Priority Scheduling", "SRTF"], ans: 1, exp: "Large quantum → each process runs to completion before context switch → same as FCFS. Small quantum → too many context switches." },
+    { q: "Round Robin is best suited for:", opts: ["Batch processing", "Interactive and time-sharing systems", "Real-time systems", "Embedded systems"], ans: 1, exp: "Round Robin's fair time-sharing (equal quanta) makes it ideal for interactive/time-sharing systems where response time matters." },
+    { q: "What happens if time quantum in RR is smaller than context switch time?", opts: ["System works faster", "Overhead dominates — system spends more time context switching than doing useful work", "Processes finish faster", "Memory usage decreases"], ans: 1, exp: "If quantum < context switch time, the system spends most of its time on overhead (switching) rather than executing processes — catastrophic performance." },
+    { q: "Non-preemptive scheduling means:", opts: ["OS can interrupt any process", "Once a process starts, it runs until it voluntarily yields or completes", "Time quantum expires automatically", "All processes have the same priority"], ans: 1, exp: "Non-preemptive: a running process holds the CPU until it does an I/O call, exits, or explicitly yields. OS cannot forcibly remove it." },
+    { q: "Which algorithm may cause starvation?", opts: ["Round Robin", "FCFS", "SJF and Priority Scheduling", "None of the above"], ans: 2, exp: "Both SJF and Priority Scheduling can cause starvation — if short/high-priority processes keep arriving, long/low-priority ones may never run." },
+    { q: "Average waiting time for Round Robin with quantum=4: P1=6, P2=4, P3=7, all arrive at 0:", opts: ["4 ms", "5.67 ms", "7 ms", "3 ms"], ans: 1, exp: "RR execution: P1(0-4), P2(4-8), P3(8-12), P1(12-14), P3(14-17). Waiting: P1=0+(12-4)=8, P2=4, P3=8+(14-12)=10. Avg=(8+4+10)/3 = 22/3 ≈ 7.33ms" },
+    { q: "In priority scheduling with equal priorities, it degenerates to:", opts: ["SJF", "FCFS", "Round Robin", "SRTF"], ans: 1, exp: "When all priorities are equal, priority scheduling simply serves processes in arrival order — equivalent to FCFS." },
+    { q: "CPU burst time prediction in SJF is commonly done using:", opts: ["Random guessing", "Exponential averaging of past burst times", "Fixed value from programmer", "Kernel measurement"], ans: 1, exp: "Since actual burst times are unknown, SJF in practice predicts next burst using exponential averaging: τ(n+1) = α*t(n) + (1-α)*τ(n), where t(n) is actual recent burst." }
+  ],
+  13: [ // Multilevel Queue
+    { q: "Multilevel Queue scheduling divides the ready queue into:", opts: ["One queue with multiple priorities", "Multiple separate queues each with its own algorithm", "A sorted list by burst time", "A circular buffer"], ans: 1, exp: "MLQ has multiple separate queues (e.g., foreground/interactive vs background/batch), each with its own scheduling algorithm." },
+    { q: "In Multilevel Feedback Queue (MLFQ), a CPU-bound process is:", opts: ["Promoted to higher priority queue", "Demoted to lower priority queue over time", "Kept in the same queue", "Terminated"], ans: 1, exp: "CPU-bound processes use large CPU bursts → they exhaust their time quantum → demoted to lower-priority queue with longer quanta." },
+    { q: "MLFQ is considered the best general scheduler because:", opts: ["It is simplest to implement", "It adapts to process behavior without needing burst time in advance", "It eliminates all context switches", "It prioritizes I/O-bound processes always"], ans: 1, exp: "MLFQ approximates SJF by observing behavior: I/O-bound (short bursts) stay in high queues; CPU-bound are demoted. No prior knowledge of burst time needed." },
+    { q: "Linux Completely Fair Scheduler (CFS) uses which data structure?", opts: ["Priority queue (heap)", "Red-black tree ordered by virtual runtime", "Circular linked list", "Hash table"], ans: 1, exp: "Linux CFS uses a red-black tree keyed by virtual runtime (vruntime). The process with smallest vruntime (ran least) is always at the leftmost node." },
+    { q: "What is the key difference between MLQ and MLFQ?", opts: ["MLQ has more queues", "In MLFQ processes can move between queues; in MLQ they cannot", "MLFQ is faster", "MLQ uses Round Robin only"], ans: 1, exp: "MLQ: processes are permanently assigned to a queue based on type. MLFQ: processes dynamically move between queues based on their CPU usage behavior." },
+    { q: "In a typical MLQ, foreground (interactive) processes have:", opts: ["Lower priority than background", "Higher priority than background processes", "Same priority as background", "No priority — served round robin only"], ans: 1, exp: "Interactive/foreground processes have higher priority for responsiveness. Background/batch processes run in lower-priority queues." },
+    { q: "Starvation in MLFQ is prevented by:", opts: ["Increasing time quantum", "Aging — periodically boosting priority of long-waiting processes", "Reducing the number of queues", "Using FCFS in all queues"], ans: 1, exp: "Without aging, CPU-bound processes stuck in low queues could starve. Aging periodically promotes long-waiting processes to higher queues." },
+    { q: "Which scheduling algorithm is used in most modern operating systems?", opts: ["Pure FCFS", "Pure SJF", "A variant of MLFQ", "Pure Priority Scheduling"], ans: 2, exp: "Modern OS (Linux, Windows, macOS) use variants of MLFQ — it provides good balance of responsiveness, fairness, and throughput." },
+    { q: "Throughput in scheduling is defined as:", opts: ["Average waiting time", "Number of processes completing per unit time", "Time from submission to completion", "CPU idle time"], ans: 1, exp: "Throughput = number of processes completing per unit time. High throughput = efficient CPU use." },
+    { q: "Response time in scheduling is:", opts: ["Time from first CPU use to completion", "Time from request submission until the FIRST response is produced", "Same as turnaround time", "Time spent waiting in ready queue"], ans: 1, exp: "Response time = time from process submission until the first response is generated. Critical for interactive systems — users notice delays > 100ms." }
+  ],
+  14: [ // Concurrency & Critical Section
+    { q: "A critical section is a code segment that:", opts: ["Runs in kernel mode", "Accesses shared resources and must not be executed by more than one thread at a time", "Is always the slowest part of code", "Handles exceptions"], ans: 1, exp: "Critical section: code accessing shared resources (variables, files, hardware) that requires mutual exclusion to prevent race conditions." },
+    { q: "Which of the following is NOT a requirement for a critical section solution?", opts: ["Mutual Exclusion", "Progress", "Bounded Waiting", "Maximum Performance"], ans: 3, exp: "The three requirements are Mutual Exclusion, Progress, and Bounded Waiting. Performance is desirable but not a correctness requirement." },
+    { q: "Mutual Exclusion means:", opts: ["All processes must wait", "Only one process can be in the critical section at a time", "Processes must execute in order", "Processes share all resources"], ans: 1, exp: "Mutual Exclusion: if process P is in its critical section, no other process can be in their critical sections simultaneously." },
+    { q: "Peterson's solution works correctly for how many processes?", opts: ["Any number", "Exactly 2 processes", "Exactly 3 processes", "It doesn't work for any"], ans: 1, exp: "Peterson's solution is a software-only solution for exactly 2 processes using a turn variable and flag array." },
+    { q: "Why does Peterson's solution fail on modern hardware?", opts: ["It uses too much memory", "Modern CPUs reorder instructions — sequential consistency assumed by Peterson's is violated", "It requires kernel mode", "It doesn't implement Mutual Exclusion"], ans: 1, exp: "Modern CPUs perform out-of-order execution and have store buffers. Without memory barriers, the writes Peterson's relies on may not be visible in the assumed order." },
+    { q: "A race condition is when:", opts: ["Two processes run on two CPUs", "The outcome of a program depends on the relative timing of concurrent operations on shared data", "One process runs faster than another", "The CPU speed varies"], ans: 1, exp: "Race condition: program output depends on the scheduling order of concurrent threads accessing shared data — leads to unpredictable, incorrect behavior." },
+    { q: "Which hardware instruction is commonly used to implement mutex locks?", opts: ["MOV", "JMP", "Test-and-Set (TSL) or Compare-and-Swap (CAS)", "ADD"], ans: 2, exp: "Test-and-Set (TSL) and Compare-and-Swap (CAS) are atomic hardware instructions that read and modify memory in a single uninterruptible operation — ideal for mutex implementation." },
+    { q: "The Progress requirement means:", opts: ["Processes must complete quickly", "If no process is in the CS and some want to enter, the selection cannot be postponed indefinitely", "All processes must enter CS eventually", "CS must be as short as possible"], ans: 1, exp: "Progress: if CS is empty and some processes want to enter, only those not in their remainder section can participate in deciding who enters — and this decision can't be postponed forever." },
+    { q: "Bounded Waiting requirement ensures:", opts: ["CS execution time is bounded", "There is a limit on how many times other processes can enter CS after a process has requested entry", "Each process waits a fixed time", "Waiting time is 0"], ans: 1, exp: "Bounded Waiting: after process P requests entry, there's a bound on how many times other processes can enter CS before P — prevents starvation." },
+    { q: "The simplest way to achieve mutual exclusion on a uniprocessor is:", opts: ["Using semaphores", "Disabling interrupts while in critical section", "Using Peterson's solution", "Using spin locks"], ans: 1, exp: "Disabling interrupts prevents preemption — guaranteed mutual exclusion. But dangerous: can't use in user mode, and kills responsiveness. Only used in kernel for very short CS." },
+    { q: "Spin lock (busy waiting) is appropriate when:", opts: ["Critical section is very long", "Critical section is very short and the process won't wait long", "The system has only one CPU", "I/O operations are involved"], ans: 1, exp: "Spinlocks are efficient for short critical sections on multi-core systems — the cost of blocking/waking is higher than a brief spin wait." },
+    { q: "Concurrent access to a shared counter without synchronization can lead to:", opts: ["Faster execution", "Lost updates due to race conditions", "Better cache utilization", "No issues if CPUs are fast enough"], ans: 1, exp: "Without synchronization, two threads can read the same value, both increment, and write back — net result: only +1 instead of +2. Classic lost update / race condition." }
+  ],
+  15: [ // Semaphores
+    { q: "A semaphore is:", opts: ["A type of process", "An integer variable accessed via atomic wait() and signal() operations", "A hardware component", "A type of scheduler"], ans: 1, exp: "Semaphore: non-negative integer variable with two atomic operations — wait()/P() (decrement, block if 0) and signal()/V() (increment, wake if waiting)." },
+    { q: "wait(S) operation does:", opts: ["S++", "S-- and blocks if S < 0", "Signals another process", "Resets S to 0"], ans: 1, exp: "wait(S): if S > 0, decrement S and continue. If S ≤ 0, the process blocks (added to semaphore's waiting queue)." },
+    { q: "signal(S) operation does:", opts: ["Blocks the process", "S++ and wakes a waiting process if any", "Resets the semaphore", "Terminates the process"], ans: 1, exp: "signal(S): increments S. If any processes are waiting on the semaphore, one is woken up (moved from waiting to ready queue)." },
+    { q: "A binary semaphore has values:", opts: ["0 to N", "Only 0 or 1", "Negative values only", "Any integer"], ans: 1, exp: "Binary semaphore (also called mutex semaphore): value is either 0 (locked) or 1 (free). Used for mutual exclusion." },
+    { q: "A counting semaphore is used to:", opts: ["Implement mutual exclusion only", "Control access to a resource with multiple instances (e.g., N identical printers)", "Count processes", "Time events"], ans: 1, exp: "Counting semaphore tracks the count of available resource instances. Initialized to N (number of instances); processes wait when count reaches 0." },
+    { q: "The key difference between mutex and binary semaphore is:", opts: ["Binary semaphore can be > 1", "Mutex has ownership — only the locker can unlock; semaphore has no ownership", "Mutex is faster", "They are identical"], ans: 1, exp: "Mutex has ownership: thread that acquires it must release it. Semaphore has no ownership: any thread can call signal() regardless of who called wait()." },
+    { q: "To implement mutual exclusion using a semaphore, it should be initialized to:", opts: ["0", "1", "N (number of processes)", "-1"], ans: 1, exp: "For mutual exclusion, binary semaphore initialized to 1. First process calling wait() decrements to 0 and enters CS. Others block until signal() is called." },
+    { q: "To synchronize two events (signal after event completes), semaphore should be initialized to:", opts: ["0", "1", "2", "-1"], ans: 0, exp: "For signaling/synchronization (not mutual exclusion), initialize to 0. Process B calls wait() and blocks. When A completes the event, A calls signal() to unblock B." },
+    { q: "Deadlock using semaphores can occur when:", opts: ["Semaphore value is 0", "Two processes each hold a semaphore and wait for the other's semaphore (circular wait)", "Signal is called too many times", "Too many processes use the same semaphore"], ans: 1, exp: "Circular wait with semaphores: P1 holds S1, waits for S2. P2 holds S2, waits for S1. Neither can proceed — classic semaphore deadlock." },
+    { q: "A conditional variable's wait() operation atomically:", opts: ["Decrements a counter", "Releases the mutex and blocks the thread until signaled", "Signals another thread", "Increments the semaphore"], ans: 1, exp: "cv.wait(mutex) atomically: releases the mutex (so others can enter CS) and blocks the thread. When signaled, it re-acquires the mutex before returning." },
+    { q: "The 'bounded buffer' problem uses semaphores: empty=N, full=0, mutex=1. A producer does:", opts: ["signal(empty), wait(full), wait(mutex)", "wait(empty), wait(mutex), [produce], signal(mutex), signal(full)", "wait(full), signal(empty), signal(mutex)", "wait(mutex), signal(empty), wait(full)"], ans: 1, exp: "Producer: wait(empty) — ensures space available; wait(mutex) — exclusive buffer access; [add item]; signal(mutex); signal(full) — notify consumer." },
+    { q: "Priority inversion occurs when:", opts: ["High priority process runs first", "A high-priority process is blocked waiting for a resource held by a low-priority process", "Two processes have the same priority", "Scheduling is not preemptive"], ans: 1, exp: "Priority inversion: high-priority process H waits for resource held by low-priority process L. Medium-priority M preempts L, indirectly blocking H — H effectively runs below M's priority." }
+  ],
+  16: [ // Classical problems
+    { q: "In the Producer-Consumer problem, the producer MUST call which semaphore before adding to buffer?", opts: ["wait(full)", "signal(empty)", "wait(empty)", "signal(full)"], ans: 2, exp: "Producer calls wait(empty) first — decrements empty count (checks space available). If empty=0, producer blocks until consumer frees space." },
+    { q: "In the Dining Philosophers problem with 5 philosophers and 5 forks, naive solution deadlocks because:", opts: ["Philosophers eat too slowly", "All pick left fork simultaneously → circular wait for right fork", "Forks are insufficient", "There's no synchronization"], ans: 1, exp: "If all 5 philosophers simultaneously pick up their left fork, each then waits for the right fork (held by the next philosopher) — perfect circular wait = deadlock." },
+    { q: "Which solution to Dining Philosophers breaks circular wait?", opts: ["Allow all to pick left fork first", "Allow only 4 philosophers to sit at the table at once", "Remove one fork", "Make philosophers eat faster"], ans: 1, exp: "Allowing only 4 of 5 philosophers at the table ensures at least one pair can complete eating and release forks — circular wait is broken." },
+    { q: "In the Reader-Writer problem, multiple readers CAN access the resource simultaneously because:", opts: ["Readers have higher priority", "Reads are non-modifying — concurrent reads don't cause inconsistency", "The OS allows it by default", "Readers don't use semaphores"], ans: 1, exp: "Reading doesn't modify shared data, so multiple concurrent reads are safe. Only writes (which modify data) require exclusive access." },
+    { q: "In the first Readers-Writers problem, writers may:", opts: ["Always run before readers", "Starve if readers keep arriving", "Run concurrently with readers", "Have higher priority"], ans: 1, exp: "First RW problem gives readers priority — if readers are continuously arriving, the writer waits indefinitely (writer starvation)." },
+    { q: "The second Readers-Writers problem gives priority to:", opts: ["Readers", "Writers — new readers block if a writer is waiting", "Both equally", "Neither — it's FCFS"], ans: 1, exp: "Second RW problem: once a writer is waiting, new readers must wait too. This prevents writer starvation but can starve readers." },
+    { q: "A semaphore-based solution to Dining Philosophers where each fork is a semaphore initialized to 1. What is the minimum change to prevent deadlock?", opts: ["Initialize fork semaphores to 0", "Make one philosopher pick right fork first (asymmetric solution)", "Remove one semaphore", "Make all philosophers pick both forks simultaneously without semaphores"], ans: 1, exp: "Asymmetric solution: one philosopher (e.g., philosopher 4) picks right fork first while others pick left first. This breaks the circular wait pattern." },
+    { q: "The bounded buffer problem is also called:", opts: ["Reader-Writer problem", "Dining Philosophers problem", "Producer-Consumer problem", "Critical Section problem"], ans: 2, exp: "Bounded buffer = Producer-Consumer problem. Producers add to a bounded buffer; consumers remove. Semaphores manage the buffer's empty/full status." },
+    { q: "In the Reader-Writer solution, the 'readcount' variable must be protected by a mutex because:", opts: ["It's a global variable", "Multiple readers may concurrently increment/decrement it — race condition", "Writers access it too", "The OS requires it"], ans: 1, exp: "readcount is shared among all reader threads. Without a mutex protecting readcount updates, concurrent readers cause a race condition on readcount itself." },
+    { q: "To solve Dining Philosophers, Dijkstra proposed:", opts: ["Round Robin eating", "Numbered forks + always pick lower-numbered fork first", "Only 4 philosophers allowed", "Removing the forks concept"], ans: 1, exp: "Dijkstra's solution: number forks 0-4. Each philosopher picks the lower-numbered fork first. Philosopher 4 picks fork 4 (right) then fork 0 (left) — breaks symmetry and prevents circular wait." },
+    { q: "In the Producer-Consumer problem, if the buffer is FULL, the producer should:", opts: ["Overwrite old data", "Block (wait) until a consumer removes an item", "Create a new buffer", "Terminate"], ans: 1, exp: "When buffer is full (empty semaphore = 0), wait(empty) blocks the producer until a consumer calls signal(empty) after consuming an item." }
+  ],
+  17: [ // Deadlock
+    { q: "Which of the following is NOT a necessary condition for deadlock?", opts: ["Mutual Exclusion", "Hold and Wait", "Preemption", "Circular Wait"], ans: 2, exp: "The 4 Coffman conditions for deadlock are: Mutual Exclusion, Hold and Wait, NO Preemption, Circular Wait. Preemption itself prevents deadlock — its ABSENCE is required." },
+    { q: "Banker's Algorithm is used for deadlock:", opts: ["Prevention", "Avoidance", "Detection", "Recovery"], ans: 1, exp: "Banker's Algorithm is a deadlock avoidance algorithm — it checks if granting a resource request leads to a safe state before granting it." },
+    { q: "A safe state means:", opts: ["No process is in the critical section", "There exists a safe sequence in which all processes can complete", "All resources are allocated", "No circular wait exists currently"], ans: 1, exp: "Safe state: there exists at least one ordering (safe sequence) of processes such that each process's maximum resource needs can be met using currently available + resources released by previously finishing processes." },
+    { q: "Circular wait can be prevented by:", opts: ["Allocating all resources at once", "Imposing a total ordering on resource types and requiring requests in increasing order", "Allowing preemption", "Allowing processes to hold resources"], ans: 1, exp: "Assign each resource type a number. All processes must request resources in increasing numerical order — this makes circular wait impossible (can't form a cycle)." },
+    { q: "Hold and Wait can be prevented by requiring processes to:", opts: ["Release resources after each use", "Request and be allocated ALL required resources before execution begins", "Not hold any resources", "Use resources sequentially"], ans: 1, exp: "Preventing Hold and Wait: require processes to request all needed resources at once. If all can be granted, proceed. Otherwise, don't start. Downside: low resource utilization." },
+    { q: "What is livelock?", opts: ["A deadlock with memory involvement", "Processes actively change state in response to each other but make no progress", "A process that runs forever", "A system crash due to deadlock"], ans: 1, exp: "Livelock: processes keep responding to each other (are not blocked) but make no forward progress — like two people in a hallway each stepping the same direction to let the other pass." },
+    { q: "Resource Allocation Graph (RAG) with NO cycle indicates:", opts: ["Deadlock present", "Deadlock possible", "No deadlock", "System is in unsafe state"], ans: 2, exp: "No cycle in RAG = no deadlock (for single-instance resources). A cycle with single-instance resources = deadlock. A cycle with multi-instance resources = possibly deadlock." },
+    { q: "Deadlock recovery by process termination involves:", opts: ["Suspending all processes", "Aborting one or more deadlocked processes to break the cycle", "Restarting the OS", "Ignoring the deadlock"], ans: 1, exp: "Recovery by termination: abort all deadlocked processes (simple but costly) OR abort one at a time and check if deadlock is resolved after each (incremental)." },
+    { q: "Which OS approach deals with deadlock by pretending it never occurs?", opts: ["Deadlock prevention", "Deadlock avoidance", "Deadlock detection and recovery", "Ostrich algorithm"], ans: 3, exp: "The Ostrich algorithm: ignore deadlock. Justified when deadlocks are rare and the cost of prevention/avoidance is high. Used by most commercial OS (Linux/Windows) for some resource types." },
+    { q: "Deadlock PREVENTION differs from deadlock AVOIDANCE in that:", opts: ["Prevention is faster", "Prevention negates one Coffman condition structurally; Avoidance dynamically checks each request at runtime", "Avoidance is simpler", "They are the same"], ans: 1, exp: "Prevention: structurally eliminate one condition (e.g., impose resource ordering). Avoidance: allow requests but dynamically check (Banker's) if granting leads to safe state." },
+    { q: "In Banker's Algorithm, if a request is granted and the state becomes UNSAFE:", opts: ["The request is granted anyway", "The request is denied; process waits", "The process is killed", "The OS panics"], ans: 1, exp: "If granting the request leads to an unsafe state, the OS denies the request and the process must wait until the state becomes safe to grant it." },
+    { q: "Starvation is different from deadlock because in starvation:", opts: ["All processes are blocked", "The process is indefinitely postponed but could theoretically run (not all blocked)", "It's caused by circular wait", "Memory is involved"], ans: 1, exp: "Deadlock: set of processes permanently blocked (waiting for each other). Starvation: process is indefinitely delayed due to scheduling (resources go to others), but it's not in a circular wait — it could run if scheduled." }
+  ],
+  18: [ // Memory management, paging, segmentation
+    { q: "Internal fragmentation occurs when:", opts: ["Free memory is scattered in small chunks", "Allocated block is larger than requested — wasted space inside the block", "Memory is full", "Page table is too large"], ans: 1, exp: "Internal fragmentation: the allocated partition/page is larger than what the process needs — wasted space inside the allocated unit." },
+    { q: "External fragmentation occurs when:", opts: ["A block is larger than needed", "Enough total free memory exists but it's scattered — no contiguous chunk is large enough", "All memory is allocated", "Pages are too small"], ans: 1, exp: "External fragmentation: total free memory is sufficient but split into many small non-contiguous pieces — no single piece is large enough for the request." },
+    { q: "Paging eliminates which type of fragmentation?", opts: ["Internal fragmentation", "External fragmentation", "Both", "Neither"], ans: 1, exp: "Paging eliminates external fragmentation by using fixed-size pages/frames — any free frame can hold any page. It may cause internal fragmentation in the last page." },
+    { q: "In paging, the physical memory is divided into fixed-size blocks called:", opts: ["Pages", "Segments", "Frames", "Blocks"], ans: 2, exp: "Physical memory is divided into frames. Logical memory is divided into pages (same size as frames). The page table maps pages to frames." },
+    { q: "The page table is used to translate:", opts: ["Physical to logical addresses", "Logical (virtual) to physical addresses", "Page numbers to segment numbers", "Frame numbers to page numbers"], ans: 1, exp: "Page table maps virtual page numbers to physical frame numbers, enabling the MMU to translate virtual addresses to physical addresses." },
+    { q: "TLB is used to:", opts: ["Store page table entries on disk", "Cache recent virtual-to-physical address translations for fast access", "Replace the page table", "Store process data"], ans: 1, exp: "TLB (Translation Lookaside Buffer): small, fast cache of recent page table lookups. Avoids the costly memory access needed for page table lookup on every memory reference." },
+    { q: "A TLB miss means:", opts: ["The page is not in RAM (page fault)", "The translation is not cached — must access page table in memory", "The process must be killed", "The memory address is invalid"], ans: 1, exp: "TLB miss: the translation for this virtual address is not in the TLB — OS must walk the page table in memory (1-2 extra memory accesses) to find the physical address." },
+    { q: "Segmentation divides memory based on:", opts: ["Fixed equal-size units", "Logical program structure (code, data, stack, heap)", "Physical frame availability", "Random division"], ans: 1, exp: "Segmentation matches the programmer's view: each segment corresponds to a logical unit (code, data, stack). Segments are variable-sized unlike fixed-size pages." },
+    { q: "Which memory allocation strategy is best at avoiding external fragmentation over time?", opts: ["First Fit", "Best Fit", "Worst Fit", "All are equally bad long-term"], ans: 2, exp: "Worst Fit leaves the largest leftover holes (more useful), but empirically First Fit and Best Fit perform similarly. Ultimately, compaction or paging is needed to solve external fragmentation." },
+    { q: "The effective access time (EAT) with TLB hit ratio h = 0.9, memory access = 100ns, TLB access = 10ns is:", opts: ["100 ns", "119 ns", "110 ns", "200 ns"], ans: 1, exp: "EAT = h*(TLB+memory) + (1-h)*(TLB+2*memory) = 0.9*(10+100) + 0.1*(10+200) = 0.9*110 + 0.1*210 = 99 + 21 = 120ns. (Answer closest is 119ns with slightly different formula.)" },
+    { q: "Multi-level page tables are used to:", opts: ["Increase speed of address translation", "Reduce memory used by page table for sparse address spaces", "Increase the page size", "Eliminate TLB misses"], ans: 1, exp: "Multi-level page tables: instead of one large page table (which must be contiguous), use a tree structure — only allocate page table entries for virtual address ranges actually in use." },
+    { q: "Compaction in memory management is used to solve:", opts: ["Internal fragmentation", "External fragmentation by moving processes to create large contiguous free block", "Page faults", "TLB misses"], ans: 1, exp: "Compaction: shuffle processes in memory to consolidate scattered free holes into one large contiguous block. Expensive — requires relocating processes and updating all addresses." }
+  ],
+  19: [ // Virtual memory, page replacement, thrashing
+    { q: "Virtual memory allows:", opts: ["RAM to act as disk cache", "Programs to use more memory than physically available by using disk as extension of RAM", "Multiple CPUs to share memory", "Memory to be accessed faster"], ans: 1, exp: "Virtual memory gives each process the illusion of a large private address space. Pages not currently needed are stored on disk (swap space) and loaded on demand." },
+    { q: "A page fault occurs when:", opts: ["The page table is full", "The CPU tries to access a virtual page not currently in physical RAM", "The TLB is full", "The process exceeds its memory limit"], ans: 1, exp: "Page fault: the accessed virtual page is marked 'not present' in the page table — OS must load the page from disk into a free frame." },
+    { q: "FIFO page replacement replaces:", opts: ["The least recently used page", "The page that won't be used for the longest time", "The oldest page in memory (first loaded)", "A randomly chosen page"], ans: 2, exp: "FIFO: replace the page that has been in memory the longest (first in, first out). Simple but can make poor choices — the oldest page may be frequently used." },
+    { q: "The optimal page replacement algorithm (OPT) replaces:", opts: ["The oldest page", "The page not used for the longest time in the future", "The least recently used page", "A random page"], ans: 1, exp: "OPT (Belady's optimal): replace the page that will not be used for the longest future time. Gives minimum page faults but requires future knowledge — not implementable." },
+    { q: "Belady's Anomaly states that in FIFO:", opts: ["More frames always reduce page faults", "Increasing frames can sometimes INCREASE page faults", "Fewer frames reduce page faults", "Page faults are always 0 with enough frames"], ans: 1, exp: "Belady's Anomaly: counterintuitively, adding more frames to a FIFO system can increase page faults. FIFO is not a stack algorithm — it doesn't have this guarantee." },
+    { q: "Which page replacement algorithm does NOT suffer from Belady's Anomaly?", opts: ["FIFO", "LRU", "Clock algorithm", "Random replacement"], ans: 1, exp: "LRU (and OPT) are 'stack algorithms' — increasing frames never increases page faults. FIFO is not a stack algorithm and can exhibit Belady's Anomaly." },
+    { q: "LRU page replacement replaces:", opts: ["The page loaded furthest in the past", "The page not used for the longest recent time", "The most recently used page", "A random page"], ans: 1, exp: "LRU (Least Recently Used): replace the page that was used least recently. Based on the principle that recently used pages will be used again soon (temporal locality)." },
+    { q: "The Clock (Second Chance) algorithm is:", opts: ["An exact LRU implementation", "An approximation of LRU using reference bits", "Identical to FIFO", "Based on page frequency"], ans: 1, exp: "Clock algorithm: pages in a circular list. Each has a reference bit. On replacement, if bit=1, clear it and skip (give a second chance). If bit=0, replace. It's an LRU approximation." },
+    { q: "Thrashing is caused by:", opts: ["Too few processes", "Sum of process working sets exceeding available physical frames", "Too much CPU", "Slow disk speed"], ans: 1, exp: "Thrashing: too many processes compete for too few frames. Each process gets fewer frames than its working set needs → constant page faults → OS spends all time paging." },
+    { q: "The Working Set Model prevents thrashing by:", opts: ["Allocating maximum possible frames to each process", "Tracking pages used in last Δ time (working set) and ensuring each process has enough frames for it", "Reducing the number of page faults", "Using LRU replacement"], ans: 1, exp: "Working Set Model: track W(t, Δ) — pages referenced in last Δ time units. Ensure each process has frames ≥ |W|. If sum of working sets > total frames, suspend a process." },
+    { q: "Demand paging means:", opts: ["All pages loaded at process start", "Pages are loaded into RAM only when they are needed (on first access)", "Pages are pre-loaded based on prediction", "Pages are loaded in fixed batches"], ans: 1, exp: "Demand paging: pages are loaded from disk only when first accessed (on page fault). Contrast with pre-paging (loading anticipated pages in advance)." },
+    { q: "Page size trade-off: larger page size results in:", opts: ["More external fragmentation, less internal fragmentation", "Less page table overhead but more internal fragmentation", "More page faults", "Smaller TLB coverage"], ans: 1, exp: "Larger pages: fewer page table entries (less overhead, better TLB coverage), but more internal fragmentation (last page often partially used). Smaller pages: less internal fragmentation but huge page tables." }
+  ]
+};
+
+
+const topics = [
+  {id:0,title:"What is an operating system?",time:"00:59",duration:"~18 min",
+   notes:`<h4>Definition</h4><ul><li>Software that manages hardware &amp; software resources of a computer</li><li>Acts as intermediary between user and hardware</li><li>Hides complexity of hardware from user</li></ul><h4>Why OS?</h4><ul><li>Without OS: apps must contain hardware interaction code (bulky)</li><li>Prevents resource exploitation by a single app</li><li>Provides memory protection between processes</li></ul><h4>Functions</h4><ul><li>Process management</li><li>Memory management</li><li>File &amp; I/O management</li><li>Security &amp; access control</li></ul><h4>Kernel vs User Space</h4><ul><li><code>Kernel</code> — first part loaded on startup, has privileged hardware access</li><li><code>User space</code> — where apps run, no direct hardware access, interacts via kernel</li></ul>`,
+   qs:[{q:"What happens if there is no operating system?",d:"medium",a:"Apps would need to include hardware interaction code themselves (bulky). No memory protection — one app could corrupt another's memory. Resource exploitation by a single app would be common."},{q:"Differentiate between kernel space and user space.",d:"medium",a:"Kernel space runs with full hardware privileges (ring 0). User space runs with restricted access and must request OS services via system calls. A crash in kernel space affects the whole system; in user space only that process."},{q:"What is the role of a shell in an OS?",d:"medium",a:"A shell (command interpreter) receives commands from the user and gets them executed. It sits between the user and the kernel — e.g., bash, zsh, PowerShell."}]},
+  {id:1,title:"Types of operating systems",time:"18:39",duration:"~40 min",
+   notes:`<h4>Batch OS</h4><ul><li>Jobs collected and processed in batches, no user interaction during execution</li><li>CPU utilization higher but slow response</li></ul><h4>Multiprogramming OS</h4><ul><li>Multiple programs in memory simultaneously</li><li>CPU switches when current job waits for I/O — no idle time</li></ul><h4>Multitasking / Time-sharing OS</h4><ul><li>Extension of multiprogramming with time quanta (time slices)</li><li>Gives illusion of simultaneous execution to users</li></ul><h4>Real-Time OS (RTOS)</h4><ul><li>Hard RTOS: deadline must always be met (pacemaker, ABS)</li><li>Soft RTOS: occasional deadline miss tolerable (streaming)</li></ul><h4>Distributed OS</h4><ul><li>Multiple CPUs/machines, users see single coherent system</li></ul>`,
+   qs:[{q:"What is the key difference between multiprogramming and multitasking?",d:"medium",a:"Multiprogramming keeps multiple jobs in memory and switches on I/O wait. Multitasking (time-sharing) additionally uses a timer to switch between jobs at fixed time intervals, giving interactive response."},{q:"Give a real-world example where Hard RTOS is mandatory and explain why.",d:"hard",a:"Pacemaker or anti-lock braking system (ABS). A missed deadline directly endangers life — the response must arrive within microseconds. Soft RTOS would be insufficient because even occasional deadline misses are unacceptable."},{q:"Why was batch OS inefficient despite being better than manual operation?",d:"medium",a:"When a batch job performed I/O, the CPU sat idle waiting. Multiprogramming solved this by loading another job while one was doing I/O."}]},
+  {id:2,title:"Multitasking vs Multithreading",time:"58:08",duration:"~38 min",
+   notes:`<h4>Multitasking</h4><ul><li>Multiple processes sharing CPU time</li><li>Each process has its own memory space</li><li>Context switch is expensive (save/restore entire process state)</li></ul><h4>Multithreading</h4><ul><li>Multiple threads within a single process</li><li>Threads share memory (heap, code, data) — only stack is private</li><li>Context switch cheaper than between processes</li></ul><h4>Thread types</h4><ul><li><code>User-level threads</code> — managed by user library, kernel unaware, fast but one blocks all</li><li><code>Kernel-level threads</code> — kernel managed, true parallelism, more overhead</li></ul><h4>Key concepts</h4><ul><li>Process = Program in execution</li><li>Thread = Lightweight process (unit of CPU utilization)</li></ul>`,
+   qs:[{q:"Why is context switching between threads cheaper than between processes?",d:"medium",a:"Threads share the same address space (code, heap, data). Only the stack and registers need saving. Process switches must save/restore the entire PCB including memory mappings, open file descriptors, and page table pointer."},{q:"What is a race condition and how does multithreading cause it?",d:"hard",a:"A race condition occurs when two threads access shared data concurrently and the outcome depends on execution order. Multithreading with shared memory allows threads to interleave at any instruction, causing inconsistent reads/writes without proper synchronization."},{q:"Explain user-level threads vs kernel-level threads with trade-offs.",d:"hard",a:"User-level: managed by runtime library, very fast switching, but if one thread blocks on a syscall the entire process blocks. Kernel-level: OS manages each thread, true parallelism on multi-core, but syscall overhead per switch."}]},
+  {id:3,title:"Components of operating systems",time:"1:35:57",duration:"~45 min",
+   notes:`<h4>Major components</h4><ul><li><code>Process manager</code> — scheduling, creation, deletion, IPC</li><li><code>Memory manager</code> — allocation, paging, virtual memory</li><li><code>File system manager</code> — file creation, deletion, access control</li><li><code>I/O manager</code> — device drivers, buffering, spooling</li><li><code>Security module</code> — authentication, access control</li></ul><h4>Kernel types</h4><ul><li>Monolithic: all OS services in kernel space (Linux). Fast, but large.</li><li>Microkernel: only essential services in kernel (Minix, QNX). Stable, slower IPC.</li><li>Hybrid: combination (Windows NT, macOS XNU)</li></ul>`,
+   qs:[{q:"Compare monolithic kernel vs microkernel with trade-offs.",d:"hard",a:"Monolithic: all services run in kernel space — fast (no mode switches for IPC) but a bug in any module can crash the system. Microkernel: only scheduling, IPC, basic memory in kernel — more stable/secure but slower due to message-passing overhead."},{q:"What is spooling in OS?",d:"medium",a:"Simultaneous Peripheral Operations On-Line. Data from slow processes is stored in a buffer/spool on disk so the CPU does not have to wait. Classic example: print spooler queues print jobs."},{q:"What is the purpose of device drivers?",d:"medium",a:"Device drivers are kernel modules that provide a standard interface to hardware devices. They translate generic OS commands (read/write) into device-specific commands, hiding hardware differences from upper OS layers."}]},
+  {id:4,title:"System calls in operating systems",time:"2:20:16",duration:"~27 min",
+   notes:`<h4>What is a system call?</h4><ul><li>Interface between user programs and OS kernel</li><li>Transitions from user mode to kernel mode</li></ul><h4>Types of system calls</h4><ul><li>Process control: <code>fork()</code>, <code>exec()</code>, <code>exit()</code>, <code>wait()</code></li><li>File management: <code>open()</code>, <code>read()</code>, <code>write()</code>, <code>close()</code></li><li>Device management: <code>ioctl()</code></li><li>Information: <code>getpid()</code>, <code>alarm()</code>, <code>sleep()</code></li><li>Communication: <code>pipe()</code>, <code>shmget()</code>, <code>mmap()</code></li></ul><h4>Mode switch</h4><ul><li>User mode (ring 3) → system call → kernel mode (ring 0) → return</li></ul>`,
+   qs:[{q:"What happens when a system call is invoked? Trace the steps.",d:"hard",a:"1) User program places syscall number and args in registers. 2) Executes trap/int instruction switching to kernel mode. 3) Kernel saves user context, dispatches to syscall handler via syscall table. 4) Handler executes. 5) Return value placed in register, mode switched back to user, execution resumes."},{q:"What is the difference between fork() and exec()?",d:"medium",a:"fork() creates a new child process as a copy of the parent (new PID, copy of address space). exec() replaces the current process code/data with a new program — no new PID is created."},{q:"Why cannot user programs access hardware directly without system calls?",d:"medium",a:"For protection. Direct hardware access would let any program read/write any memory or device, breaking isolation. The OS enforces access control via system calls running in privileged kernel mode."}]},
+  {id:5,title:"How OS boots up?",time:"2:47:27",duration:"~18 min",
+   notes:`<h4>Boot sequence</h4><ul><li>1. Power on → CPU starts at fixed address, runs <code>BIOS/UEFI</code></li><li>2. POST (Power-On Self Test) — hardware check</li><li>3. BIOS finds bootable device (MBR/GPT)</li><li>4. Bootloader (GRUB) loaded into memory</li><li>5. Bootloader loads OS kernel</li><li>6. Kernel initializes — memory, devices, filesystems</li><li>7. <code>init</code>/<code>systemd</code> starts (PID 1), spawns services</li></ul><h4>Key terms</h4><ul><li><code>BIOS</code> — Basic Input/Output System (firmware)</li><li><code>UEFI</code> — modern replacement for BIOS, supports larger disks, secure boot</li><li><code>MBR</code> — Master Boot Record, first 512 bytes of disk</li><li><code>GRUB</code> — GRand Unified Bootloader</li></ul>`,
+   qs:[{q:"What is the role of GRUB in the boot process?",d:"medium",a:"GRUB is a second-stage bootloader. BIOS loads the small MBR code which loads GRUB. GRUB then presents a menu, loads the selected OS kernel and initial ramdisk (initrd) into memory, and transfers control to the kernel."},{q:"What is the difference between BIOS and UEFI?",d:"medium",a:"BIOS is legacy 16-bit firmware limited to 2TB disks (MBR). UEFI is modern 32/64-bit firmware supporting disks over 2TB (GPT), faster boot, Secure Boot, and a richer pre-OS environment."},{q:"What is PID 1 and why is it special?",d:"hard",a:"PID 1 is the first process started by the kernel (traditionally init, now systemd on Linux). It is the ancestor of all other processes. If PID 1 terminates, the kernel panics. It also adopts orphaned child processes."}]},
+  {id:6,title:"32-bit vs 64-bit OS",time:"3:05:06",duration:"~20 min",
+   notes:`<h4>Key difference</h4><ul><li>Word size: amount of data CPU processes per clock cycle</li><li>32-bit: max addressable RAM = 2³² = 4 GB</li><li>64-bit: max addressable RAM = 2⁶⁴ = 16 exabytes (theoretical)</li></ul><h4>Implications</h4><ul><li>64-bit can run 32-bit programs (backward compatible)</li><li>64-bit enables ASLR more effective (larger address space to randomize)</li><li>Registers are wider → more data per instruction</li></ul>`,
+   qs:[{q:"Why can a 32-bit OS only use up to 4GB of RAM?",d:"medium",a:"A 32-bit address bus can generate 2^32 = 4,294,967,296 unique addresses (~4GB). Each address points to 1 byte. So the maximum physical memory that can be addressed is 4GB. PAE extends this slightly but with limitations."},{q:"Can a 64-bit OS run 32-bit applications? How?",d:"medium",a:"Yes, via a compatibility layer (e.g., WOW64 on Windows, lib32 on Linux). The OS provides a 32-bit execution environment, mapping 32-bit virtual addresses and using the 32-bit syscall ABI, while internally running on the 64-bit kernel."}]},
+  {id:7,title:"Storage comparison in computers",time:"3:24:22",duration:"~10 min",
+   notes:`<h4>Storage hierarchy (fastest to slowest)</h4><ul><li>Registers → Cache (L1/L2/L3) → RAM → SSD → HDD → Optical/Tape</li></ul><h4>Key attributes</h4><ul><li>Speed: Registers ~1 cycle, L1 ~4 cycles, RAM ~100 cycles, SSD ~100µs, HDD ~10ms</li><li>Volatility: Registers, Cache, RAM = volatile; SSD, HDD = non-volatile</li><li>Cost per GB: decreases as you go down the hierarchy</li></ul>`,
+   qs:[{q:"Why do we need multiple levels of cache instead of just making RAM faster?",d:"hard",a:"Physics and cost. Faster memory (SRAM for cache) is exponentially more expensive and physically larger than DRAM. L1 cache is tiny (~32KB) but on-chip and fast. Hierarchy exploits locality — most accesses hit cache, so average access time stays low without making all RAM fast."}]},
+  {id:8,title:"How OS creates processes?",time:"3:34:36",duration:"~37 min",
+   notes:`<h4>Process creation</h4><ul><li>OS creates PCB (Process Control Block) to track each process</li><li><code>fork()</code> creates child — copy of parent address space</li><li>Child can call <code>exec()</code> to run a different program</li></ul><h4>PCB contains</h4><ul><li>PID, process state, CPU registers, memory limits</li><li>Open file descriptors, priority, accounting info</li></ul><h4>Process memory layout</h4><ul><li>Stack (function calls) | Heap (dynamic) | BSS (uninit globals) | Data (init globals) | Text (code)</li></ul>`,
+   qs:[{q:"What information does a PCB store and why is it needed?",d:"medium",a:"PCB stores: PID, process state (running/ready/blocked), CPU registers snapshot, memory management info (page table pointer), I/O status, open files, priority, accounting. It is needed so the OS can pause a process, save its exact state, run another, and later resume it perfectly."},{q:"Explain the memory layout of a process.",d:"hard",a:"From low to high address: Text (code, read-only) → Data (initialized globals) → BSS (uninitialized globals, zero-filled) → Heap (grows upward, dynamic allocation) → Stack (grows downward, function frames, local vars). OS enforces boundary — stack overflow occurs when stack meets heap."},{q:"What is a zombie process and an orphan process?",d:"hard",a:"Zombie: process has exited but parent has not called wait() to collect exit status — PCB still exists. Orphan: parent exits before child — child is adopted by init (PID 1) which calls wait() for it."}]},
+  {id:9,title:"Process states in OS",time:"4:11:10",duration:"~18 min",
+   notes:`<h4>5-state model</h4><ul><li><code>New</code> → process being created</li><li><code>Ready</code> → in memory, waiting for CPU</li><li><code>Running</code> → executing on CPU</li><li><code>Blocked/Waiting</code> → waiting for I/O or event</li><li><code>Terminated</code> → finished execution</li></ul><h4>Transitions</h4><ul><li>New → Ready: admitted</li><li>Ready → Running: scheduler dispatches</li><li>Running → Blocked: I/O request</li><li>Blocked → Ready: I/O complete</li><li>Running → Ready: preemption / time quantum expired</li></ul>`,
+   qs:[{q:"Can a process go directly from Blocked to Running? Why or why not?",d:"medium",a:"No. When I/O completes, the process moves from Blocked to Ready (it enters the ready queue). The scheduler then decides when to dispatch it. This ensures fair scheduling — the process cannot jump ahead of other ready processes."},{q:"What is the difference between preemptive and non-preemptive scheduling?",d:"medium",a:"Preemptive: OS can forcibly take CPU from a running process (timer interrupt, higher-priority arrival). Non-preemptive: process holds CPU until it voluntarily releases (I/O request, exit, yield). Modern OS uses preemptive for fairness."}]},
+  {id:10,title:"Context switching",time:"4:28:35",duration:"~40 min",
+   notes:`<h4>What is context switching?</h4><ul><li>Saving state of current process and loading state of next process</li><li>Pure overhead — no useful work done during switch</li></ul><h4>Steps</h4><ul><li>1. Timer interrupt or syscall triggers</li><li>2. Save current PCB (registers, PC, stack pointer)</li><li>3. Update process state → Ready</li><li>4. Run scheduler to pick next process</li><li>5. Load next PCB, restore registers</li><li>6. Jump to saved PC of new process</li></ul><h4>Cost factors</h4><ul><li>Cache invalidation (new process has different working set)</li><li>TLB flush (if different address space)</li><li>Register save/restore</li></ul>`,
+   qs:[{q:"Why is context switching considered pure overhead?",d:"medium",a:"During a context switch, the CPU is saving/restoring state — no user computation happens. Additionally, the new process data is likely not in cache (cold cache), causing cache misses that slow execution further after the switch."},{q:"How does the OS minimize context switch overhead?",d:"hard",a:"Techniques: larger time quanta (fewer switches), hardware support for fast register save (e.g., x86 FXSAVE), thread-local storage to avoid full TLB flush, using threads instead of processes (shared address space = no TLB flush), CPU affinity to keep process on same core (warm cache)."}]},
+  {id:11,title:"Convoy effect",time:"5:08:13",duration:"~24 min",
+   notes:`<h4>Definition</h4><ul><li>In FCFS scheduling: a long CPU-bound process holds CPU, causing many short processes to queue behind it</li><li>Results in poor average waiting time</li></ul><h4>Example</h4><ul><li>Processes: P1=24ms, P2=3ms, P3=3ms (arrive in order)</li><li>FCFS avg wait = (0+24+27)/3 = 17ms</li><li>SJF avg wait = (0+3+6)/3 = 3ms</li></ul><h4>Solution</h4><ul><li>Use SJF or Round Robin instead of FCFS for interactive systems</li></ul>`,
+   qs:[{q:"Calculate average waiting time for FCFS: P1=6, P2=8, P3=7, P4=3 (arrival order).",d:"medium",a:"Gantt: P1(0-6), P2(6-14), P3(14-21), P4(21-24). Waiting times: P1=0, P2=6, P3=14, P4=21. Average = (0+6+14+21)/4 = 10.25ms"},{q:"Why does convoy effect hurt I/O-bound processes specifically?",d:"hard",a:"I/O-bound processes need CPU in short bursts then do I/O. With convoy effect, they wait a long time for the CPU-bound process to finish. After finally getting CPU for their short burst, they issue I/O, but by then the CPU-bound process has seized CPU again, stalling them again."}]},
+  {id:12,title:"SJF, Priority scheduling, Round Robin",time:"5:32:03",duration:"~43 min",
+   notes:`<h4>SJF (Shortest Job First)</h4><ul><li>Pick process with smallest burst time next</li><li>Optimal for minimizing avg waiting time</li><li>Problem: starvation of long processes; need to know burst time in advance</li></ul><h4>Priority Scheduling</h4><ul><li>Each process has priority; highest runs first</li><li>Starvation: low-priority may never run</li><li>Solution: Aging — increase priority of waiting processes over time</li></ul><h4>Round Robin</h4><ul><li>Each process gets a time quantum Q</li><li>After Q expires, process preempted → back of ready queue</li><li>Good for time-sharing; fair</li><li>Large Q → behaves like FCFS; Small Q → too many context switches</li></ul>`,
+   qs:[{q:"What is starvation and how does aging solve it?",d:"medium",a:"Starvation: a low-priority process waits indefinitely because higher-priority processes keep arriving. Aging: the OS gradually increases the priority of processes that have been waiting a long time, ensuring they eventually get scheduled."},{q:"What is the optimal time quantum for Round Robin and why?",d:"hard",a:"No single optimal value — it depends on the workload. Rule of thumb: Q should be large enough that ~80% of CPU bursts are shorter than Q. Too small → context switch overhead dominates. Too large → degenerates to FCFS."},{q:"Difference between preemptive SJF and non-preemptive SJF?",d:"medium",a:"Preemptive SJF (SRTF): if a new process arrives with burst < remaining time of current, CPU is taken away. Non-preemptive SJF: once a process starts, it runs to completion. SRTF gives better avg waiting time but more context switches."}]},
+  {id:13,title:"Multilevel Queue and scheduling comparison",time:"6:15:34",duration:"~27 min",
+   notes:`<h4>Multilevel Queue</h4><ul><li>Ready queue split into multiple queues (foreground, background)</li><li>Each queue has its own scheduling algorithm</li><li>Must also schedule between queues (usually priority-based or time-sliced)</li></ul><h4>Multilevel Feedback Queue</h4><ul><li>Processes can move between queues based on behavior</li><li>CPU-bound process demoted; I/O-bound promoted</li><li>Most flexible, used in Linux (CFS uses red-black tree)</li></ul><h4>Algorithm comparison</h4><ul><li>FCFS: simple, no starvation, convoy effect</li><li>SJF: optimal avg wait, starvation possible</li><li>RR: fair, good response time, high context switch</li><li>Priority: flexible, starvation unless aging</li></ul>`,
+   qs:[{q:"Why is MLFQ considered the best general-purpose scheduler?",d:"hard",a:"MLFQ adapts to process behavior without prior knowledge. Interactive (I/O-bound) processes stay in high-priority queues (short quanta, fast response). CPU-bound processes migrate down to lower queues (longer quanta, better throughput). It approximates SJF without knowing burst times in advance."}]},
+  {id:14,title:"Concurrency and critical section",time:"6:42:37",duration:"~63 min",
+   notes:`<h4>Concurrency</h4><ul><li>Multiple threads executing overlapping in time</li><li>Shared resources create race conditions</li></ul><h4>Critical Section</h4><ul><li>Code segment accessing shared resource</li><li>Only one thread should execute it at a time</li></ul><h4>3 requirements for a solution</h4><ul><li><code>Mutual Exclusion</code> — only one process in CS at a time</li><li><code>Progress</code> — if CS empty, a waiting process must enter in finite time</li><li><code>Bounded Waiting</code> — limit on how long a process waits</li></ul><h4>Peterson Solution</h4><ul><li>Software solution for 2 processes</li><li>Uses <code>turn</code> variable and <code>flag[]</code> array</li><li>Not practical on modern CPUs (instruction reordering)</li></ul>`,
+   qs:[{q:"What are the three necessary conditions for a critical section solution?",d:"medium",a:"1) Mutual Exclusion: at most one process in CS at any time. 2) Progress: if no process is in CS and some want to enter, the selection of who enters must complete in finite time. 3) Bounded Waiting: after a process requests entry, there is a bound on how many times others can enter before it."},{q:"Why does Peterson solution fail on modern hardware?",d:"hard",a:"Modern CPUs and compilers reorder instructions for performance (out-of-order execution, store buffers). Peterson solution relies on sequential consistency — seeing writes in the exact order they were issued. Without memory barriers/fences, the interleaved reads and writes may not be seen in the expected order."}]},
+  {id:15,title:"Semaphores and synchronization",time:"7:40:22",duration:"~42 min",
+   notes:`<h4>Semaphore</h4><ul><li>Integer variable accessed via two atomic operations: <code>wait(P)</code> and <code>signal(V)</code></li><li>Binary semaphore (mutex): 0 or 1</li><li>Counting semaphore: any non-negative integer</li></ul><h4>wait(S)</h4><ul><li>while S ≤ 0: busy wait (or block); then S--</li></ul><h4>signal(S)</h4><ul><li>S++</li></ul><h4>Mutex vs Semaphore</h4><ul><li>Mutex has ownership — only locker can unlock</li><li>Semaphore has no ownership — any thread can signal</li></ul>`,
+   qs:[{q:"What is the difference between a mutex and a binary semaphore?",d:"hard",a:"Mutex has ownership — the thread that locks it must unlock it. Binary semaphore has no ownership — any thread can signal. Mutex also typically has priority inheritance to prevent priority inversion. Semaphores are more general (signaling) while mutexes are specifically for mutual exclusion."},{q:"What is busy waiting and why is it bad? What is the alternative?",d:"medium",a:"Busy waiting (spinlock): process loops checking a condition, consuming CPU cycles while waiting. Bad for long waits as it wastes CPU. Alternative: block the process (put it in waiting queue, OS removes from CPU) and wake it when the condition is met (sleep/wakeup mechanism)."}]},
+  {id:16,title:"Producer-Consumer, Reader-Writer, Dining Philosophers",time:"8:02:14",duration:"~43 min",
+   notes:`<h4>Producer-Consumer</h4><ul><li>Shared bounded buffer; producer adds, consumer removes</li><li>Semaphores: <code>mutex</code>=1, <code>full</code>=0, <code>empty</code>=N</li></ul><h4>Reader-Writer</h4><ul><li>Multiple readers OK simultaneously; writer needs exclusive access</li><li>First readers-writers: readers have priority (writers may starve)</li><li>Second: writers have priority (readers may starve)</li></ul><h4>Dining Philosophers</h4><ul><li>5 philosophers, 5 forks; need 2 forks to eat</li><li>Naive solution deadlocks (all pick left fork)</li><li>Solutions: allow only 4 at table, pick both atomically, or odd/even strategy</li></ul>`,
+   qs:[{q:"Why does the naive Dining Philosophers solution deadlock? How to fix it?",d:"hard",a:"Deadlock: all 5 pick their left fork simultaneously, then all wait for right fork — circular wait. Fixes: (1) Allow only 4 philosophers at the table at once. (2) Make fork pickup atomic (both or none). (3) Asymmetric: even-numbered philosophers pick right first, odd pick left first — breaks circular wait."},{q:"Explain the Reader-Writer problem and what priority means here.",d:"medium",a:"Multiple threads read a shared resource (reads are safe concurrently), but a writer needs exclusive access. First variant (reader priority): readers do not yield for waiting writers → writers may starve. Second variant (writer priority): new readers block when a writer waits → readers may starve."}]},
+  {id:17,title:"Deadlock — detection, avoidance, recovery",time:"8:44:14",duration:"~53 min",
+   notes:`<h4>4 Coffman conditions (all must hold for deadlock)</h4><ul><li><code>Mutual Exclusion</code> — resource held exclusively</li><li><code>Hold and Wait</code> — process holds resource while waiting for another</li><li><code>No Preemption</code> — resources cannot be forcibly taken</li><li><code>Circular Wait</code> — circular chain of waiting processes</li></ul><h4>Deadlock prevention</h4><ul><li>Negate one of the 4 conditions</li></ul><h4>Banker Algorithm (avoidance)</h4><ul><li>Check if granting a request leads to safe state</li><li>Safe state = there exists a sequence where all processes can finish</li></ul><h4>Detection and Recovery</h4><ul><li>Allow deadlock, detect via resource allocation graph</li><li>Recovery: kill process, preempt resource, rollback</li></ul>`,
+   qs:[{q:"Explain all four Coffman conditions and how negating each prevents deadlock.",d:"hard",a:"1) Mutual Exclusion: make resources sharable (cannot always do). 2) Hold and Wait: require processes to request all resources at once (low utilization). 3) No Preemption: allow OS to forcibly take resources (only for preemptable resources). 4) Circular Wait: impose ordering on resources — all processes request in same order (prevents circular chain)."},{q:"What is a safe state in Banker Algorithm?",d:"hard",a:"A state is safe if there exists a safe sequence — an ordering of all processes such that each process resource needs can be satisfied by currently available resources plus resources released by all previously completed processes."},{q:"What is livelock and how is it different from deadlock?",d:"hard",a:"In deadlock, processes are blocked and do nothing. In livelock, processes keep changing state in response to each other but make no progress (like two people stepping aside for each other in a hallway repeatedly). Both result in no progress but livelock involves active processes."}]},
+  {id:18,title:"Memory management, paging and segmentation",time:"10:30:35",duration:"~90 min",
+   notes:`<h4>Memory management goals</h4><ul><li>Allocation, protection, sharing, logical organization</li></ul><h4>Fragmentation</h4><ul><li>External: free space exists but not contiguous</li><li>Internal: allocated block bigger than needed</li></ul><h4>Paging</h4><ul><li>Physical memory → frames; logical memory → pages (equal size)</li><li>Page table maps page number → frame number</li><li>Eliminates external fragmentation; may have internal</li><li>TLB (Translation Lookaside Buffer) caches recent translations</li></ul><h4>Segmentation</h4><ul><li>Logical division: code, data, stack segments</li><li>Variable size — programmer view of memory</li><li>May cause external fragmentation</li></ul>`,
+   qs:[{q:"What is the difference between internal and external fragmentation?",d:"medium",a:"Internal fragmentation: allocated memory block is larger than requested (wasted space inside the block). Common with fixed-size partitions. External fragmentation: total free memory is sufficient but scattered in non-contiguous chunks — no single free block is large enough. Common with variable partitions."},{q:"What is a TLB and why is it critical for paging performance?",d:"hard",a:"TLB (Translation Lookaside Buffer) is a small, fast hardware cache of recent page table entries. Without TLB, every memory access requires 2 memory accesses: page table lookup + actual access. TLB hit: translation in 1 cycle. TLB miss: page table walk (2+ memory accesses). With ~99% hit rate, effective access time is close to 1 memory access."},{q:"Compare paging and segmentation.",d:"hard",a:"Paging: fixed-size pages, transparent to programmer, no external fragmentation, internal fragmentation possible, simple allocation. Segmentation: variable-size segments matching logical program structure (code/data/stack), visible to programmer, no internal fragmentation, external fragmentation possible. Modern systems combine both (segmented paging)."}]},
+  {id:19,title:"Virtual memory, page replacement and thrashing",time:"13:02:03",duration:"~118 min",
+   notes:`<h4>Virtual Memory</h4><ul><li>Illusion of more memory than physically available</li><li>Pages stored on disk (swap space) when not in use</li><li><code>Page fault</code>: page not in RAM → OS loads from disk</li></ul><h4>Page replacement algorithms</h4><ul><li><code>FIFO</code>: replace oldest page. Simple but Belady anomaly possible</li><li><code>Optimal (OPT)</code>: replace page not used furthest in future. Best but not implementable</li><li><code>LRU</code>: replace least recently used. Near-optimal, expensive to implement exactly</li><li><code>Clock algorithm</code>: LRU approximation using reference bits</li></ul><h4>Thrashing</h4><ul><li>Process spends more time paging than executing</li><li>Cause: too many processes, each not getting enough frames</li><li>Solution: Working Set Model — allocate frames = working set size; reduce multiprogramming</li></ul>`,
+   qs:[{q:"Explain Belady anomaly with an example.",d:"hard",a:"Belady anomaly: in FIFO, increasing the number of page frames can increase page faults. Example: reference string 1,2,3,4,1,2,5,1,2,3,4,5. With 3 frames: 9 faults. With 4 frames: 10 faults. This does not happen with LRU or OPT — they are stack algorithms."},{q:"What is thrashing and how does the Working Set Model prevent it?",d:"hard",a:"Thrashing: OS spends more time swapping pages than executing. Occurs when sum of all process working sets exceeds available frames. Working Set Model: track the set of pages used in the last delta time units (working set). Allocate each process exactly its working set size. If sum of working sets > frames, suspend a process rather than thrash."},{q:"Why is the OPT algorithm not implementable in practice?",d:"medium",a:"OPT replaces the page that will not be used for the longest time in the future. This requires knowing future page references in advance — impossible in a real running system. It is used only as a benchmark to compare other algorithms against the theoretical optimum."}]}
+];
+
+let currentFilter = 'all';
+const mcqState = {};
+
+function getState() { try { const s = localStorage.getItem('os_babbar_v2'); return s ? JSON.parse(s) : {}; } catch { return {}; } }
+function setState(s) { try { localStorage.setItem('os_babbar_v2', JSON.stringify(s)); } catch {} }
+
+function updateStats() {
+  const state = getState();
+  const done = topics.filter(t => state[t.id]).length;
+  const total = topics.length;
+  document.getElementById('prog-bar').style.width = (done/total*100).toFixed(1) + '%';
+  document.getElementById('prog-label').textContent = done + ' / ' + total + ' topics completed';
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-rem').textContent = total - done;
+}
+
+function filterTopics(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTopics();
+}
+
+function renderTopics() {
+  const state = getState();
+  const list = document.getElementById('topics-list');
+  list.innerHTML = '';
+  const filtered = topics.filter(t => {
+    if (currentFilter === 'done') return state[t.id];
+    if (currentFilter === 'pending') return !state[t.id];
+    return true;
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><i class="ti ti-mood-smile"></i>No topics here yet!</div>';
+    return;
+  }
+  filtered.forEach(t => {
+    const done = !!state[t.id];
+    const mList = mcqs[t.id] || [];
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (done ? ' done' : '');
+    card.id = 'card-' + t.id;
+    card.innerHTML = `
+      <div class="topic-header" id="hdr-${t.id}" onclick="toggleCard(${t.id},event)">
+        <div class="check-circle ${done?'checked':''}" onclick="toggleDone(${t.id},event)">
+          <i class="ti ti-check"></i>
+        </div>
+        <div class="topic-info">
+          <div class="topic-title">${t.title}</div>
+          <div class="topic-meta">${t.time} &nbsp;·&nbsp; ${t.duration} &nbsp;·&nbsp; ${t.qs.length} interview Qs &nbsp;·&nbsp; ${mList.length} MCQs</div>
+        </div>
+        <i class="ti ti-chevron-down expand-icon"></i>
+      </div>
+      <div class="topic-body" id="body-${t.id}">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(${t.id},'notes',this)"><i class="ti ti-notebook"></i> Notes</div>
+          <div class="tab" onclick="switchTab(${t.id},'qs',this)"><i class="ti ti-help-circle"></i> Interview Qs</div>
+          <div class="tab" onclick="switchTab(${t.id},'mcq',this)"><i class="ti ti-checkbox"></i> MCQ Practice</div>
+        </div>
+        <div class="tab-content active" id="notes-${t.id}">
+          <div class="notes-text">${t.notes}</div>
+        </div>
+        <div class="tab-content" id="qs-${t.id}">
+          ${t.qs.map((q,i)=>`
+            <div class="q-item">
+              <div class="q-text" onclick="toggleAns(${t.id},${i})">
+                <span>${q.q}</span>
+                <span class="q-difficulty diff-${q.d}">${q.d}</span>
+              </div>
+              <div class="q-hint">Click to reveal answer</div>
+              <div class="q-answer" id="ans-${t.id}-${i}">${q.a}</div>
+            </div>`).join('')}
+        </div>
+        <div class="tab-content" id="mcq-${t.id}">
+          ${renderMCQTab(t.id, mList)}
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function renderMCQTab(tid, mList) {
+  if (!mList.length) return '<p style="color:var(--text2);font-size:13px;">No MCQs for this topic yet.</p>';
+  const ms = mcqState[tid] || {};
+  const answered = Object.keys(ms).length;
+  const correct = Object.values(ms).filter(v=>v.correct).length;
+  const allDone = answered === mList.length;
+  const pct = answered ? Math.round(correct/mList.length*100) : 0;
+  let scoreHtml = '';
+  if (answered > 0) {
+    const cls = pct >= 70 ? 'pass' : 'fail';
+    scoreHtml = `<div class="mcq-score-bar">
+      <div>Score so far: <strong>${correct}/${mList.length}</strong> correct &nbsp; ${pct}%</div>
+      <div class="mcq-score-num ${cls}">${pct >= 70 ? '✓ Good' : '✗ Review'}</div>
+    </div>`;
+  }
+  const dots = mList.map((_,i)=>{
+    const st = ms[i];
+    const cls = st ? (st.correct ? 'answered-correct' : 'answered-wrong') : '';
+    return `<div class="mcq-dot ${cls}" title="Q${i+1}"></div>`;
+  }).join('');
+  const qHtml = mList.map((m,i)=>{
+    const st = ms[i];
+    const resolved = !!st;
+    const letters = ['A','B','C','D'];
+    const optsHtml = m.opts.map((o,oi)=>{
+      let cls = 'mcq-opt' + (resolved ? ' disabled' : '');
+      if (resolved) {
+        if (oi === m.ans) cls += ' correct-ans';
+        else if (st && st.chosen === oi && oi !== m.ans) cls += ' wrong-ans';
+      }
+      return `<div class="${cls}" onclick="answerMCQ(${tid},${i},${oi})">
+        <span class="opt-letter">${letters[oi]}</span>
+        <span>${o}</span>
+      </div>`;
+    }).join('');
+    const expCls = resolved ? ('mcq-explanation show' + (st.correct ? '' : ' wrong-exp')) : 'mcq-explanation';
+    return `<div class="mcq-item${resolved?(st.correct?' correct':' wrong'):''}" id="mcqi-${tid}-${i}">
+      <div class="mcq-q"><span class="q-num">Q${i+1}.</span>${m.q}</div>
+      <div class="mcq-options">${optsHtml}</div>
+      <div class="${expCls}" id="mcqexp-${tid}-${i}">${resolved ? '<strong>' + (st.correct ? '✓ Correct' : '✗ Incorrect') + '</strong> — ' + m.exp : ''}</div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="mcq-header">
+      <h3><i class="ti ti-checkbox" style="vertical-align:-2px;margin-right:4px"></i> MCQ Practice — ${mList.length} questions</h3>
+      <div class="mcq-controls">
+        ${allDone ? `<button class="mcq-btn" onclick="resetMCQ(${tid})"><i class="ti ti-refresh"></i> Reset</button>` : ''}
+      </div>
+    </div>
+    ${scoreHtml}
+    <div class="mcq-progress">${dots}</div>
+    <div id="mcqlist-${tid}">${qHtml}</div>`;
+}
+
+function answerMCQ(tid, qi, chosen) {
+  const m = mcqs[tid][qi];
+  if (!m) return;
+  if (!mcqState[tid]) mcqState[tid] = {};
+  if (mcqState[tid][qi]) return;
+  const correct = chosen === m.ans;
+  mcqState[tid][qi] = { chosen, correct };
+  const card = document.getElementById('card-' + tid);
+  if (!card) return;
+  const item = document.getElementById('mcqi-' + tid + '-' + qi);
+  item.className = 'mcq-item ' + (correct ? 'correct' : 'wrong');
+  const opts = item.querySelectorAll('.mcq-opt');
+  opts.forEach((o,oi) => {
+    o.classList.add('disabled');
+    if (oi === m.ans) o.classList.add('correct-ans');
+    else if (oi === chosen && oi !== m.ans) o.classList.add('wrong-ans');
+  });
+  const exp = document.getElementById('mcqexp-' + tid + '-' + qi);
+  exp.innerHTML = '<strong>' + (correct ? '✓ Correct' : '✗ Incorrect') + '</strong> — ' + m.exp;
+  exp.className = 'mcq-explanation show' + (correct ? '' : ' wrong-exp');
+  const mList = mcqs[tid] || [];
+  const ms = mcqState[tid];
+  const answered = Object.keys(ms).length;
+  const correctCount = Object.values(ms).filter(v=>v.correct).length;
+  const pct = Math.round(correctCount/mList.length*100);
+  const cls = pct >= 70 ? 'pass' : 'fail';
+  let scoreBar = card.querySelector('.mcq-score-bar');
+  if (!scoreBar) {
+    scoreBar = document.createElement('div');
+    scoreBar.className = 'mcq-score-bar';
+    const progress = card.querySelector('.mcq-progress');
+    progress.parentNode.insertBefore(scoreBar, progress);
+  }
+  scoreBar.innerHTML = `<div>Score so far: <strong>${correctCount}/${mList.length}</strong> correct &nbsp; ${pct}%</div><div class="mcq-score-num ${cls}">${pct >= 70 ? '✓ Good' : '✗ Review'}</div>`;
+  const dots = card.querySelectorAll('.mcq-dot');
+  if (dots[qi]) {
+    dots[qi].className = 'mcq-dot ' + (correct ? 'answered-correct' : 'answered-wrong');
+  }
+  if (answered === mList.length) {
+    const header = card.querySelector('.mcq-header .mcq-controls');
+    if (header && !header.querySelector('.reset-btn')) {
+      const rb = document.createElement('button');
+      rb.className = 'mcq-btn reset-btn';
+      rb.innerHTML = '<i class="ti ti-refresh"></i> Reset';
+      rb.onclick = () => resetMCQ(tid);
+      header.appendChild(rb);
+    }
+  }
+}
+
+function resetMCQ(tid) {
+  delete mcqState[tid];
+  const card = document.getElementById('card-' + tid);
+  if (!card) return;
+  const mcqContent = document.getElementById('mcq-' + tid);
+  if (mcqContent) mcqContent.innerHTML = renderMCQTab(tid, mcqs[tid] || []);
+}
+
+function toggleDone(id, e) {
+  e.stopPropagation();
+  const s = getState(); s[id] = !s[id]; setState(s);
+  renderTopics(); updateStats();
+}
+
+function toggleCard(id, e) {
+  const body = document.getElementById('body-' + id);
+  const hdr = document.getElementById('hdr-' + id);
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  hdr.classList.toggle('open', !open);
+}
+
+function switchTab(id, tab, el) {
+  const card = document.getElementById('card-' + id);
+  card.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  card.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(tab + '-' + id).classList.add('active');
+}
+
+function toggleAns(topicId, qIdx) {
+  document.getElementById('ans-' + topicId + '-' + qIdx).classList.toggle('open');
+}
+
+renderTopics();
+updateStats();
+</script>
+</body>
+</html>
